@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan de Manejo Ambiental · Cercado de Tumbes (Sistema Nuevo)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/sistema_nuevo.css" />
+</head>
+<body>
+  <div class="presentation">
+    <!-- HEADER -->
+    <header class="presentation-header">
+      <div class="brand">
+        <div class="brand-mark">🌿</div>
+        <div class="brand-name">
+          <strong>PLAN DE MANEJO AMBIENTAL</strong>
+          <span>CERCADO DE TUMBES · LEY N° 30556</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="header-edition" id="header-slide-counter">LÁMINA 01 / 12</span>
+        <button class="fullscreen-button" type="button" onclick="toggleFull()">⛶ Pantalla completa</button>
+      </div>
+    </header>
+
+    <!-- STAGE -->
+    <main class="slide-stage">
+      <!-- LÁMINA 01: PORTADA -->
+      <section class="slide-panel is-active" id="slide-0">
+        <div class="cover-slide">
+          <div class="cover-copy">
+            <div class="cover-kicker">
+              <span class="cover-kicker__dot"></span>
+              INSTRUMENTO DE GESTIÓN AMBIENTAL <span class="kicker-date">/ ABRIL 2021</span>
+            </div>
+            <h1 class="cover-title">
+              <span>PLAN DE MANEJO</span>
+              <span class="gradient-text">AMBIENTAL</span>
+            </h1>
+            <div class="heading-stroke"></div>
+            <p class="cover-description">
+              Reconstrucción de pistas en la <strong class="underline-blue">Calle Mayor Novoa</strong> (entre Bolívar y Francisco Navarrete) y entorno en <strong class="underline-orange">Cercado de Tumbes</strong>.
+            </p>
+            <div class="project-meta">
+              <span>📍 Cercado de Tumbes, <strong>Perú</strong></span>
+              <span>📅 Inicio: <strong>Abril 2021</strong></span>
+            </div>
+            <div class="measures-heading">EL PLAN ACTÚA EN 3 FRENTES</div>
+            <div class="measure-grid">
+              <div class="measure-tile measure-tile--green">
+                <div class="tile-title">PREVENCIÓN</div>
+                <div class="tile-detail">Evitar el impacto antes de iniciar.</div>
+              </div>
+              <div class="measure-tile measure-tile--orange">
+                <div class="tile-title">CORRECCIÓN</div>
+                <div class="tile-detail">Corregir en obra de inmediato.</div>
+              </div>
+              <div class="measure-tile measure-tile--blue">
+                <div class="tile-title">MITIGACIÓN</div>
+                <div class="tile-detail">Reducir polvo, ruido y gases.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div class="cover-illustration">
+              <img src="img/ilustracion-riego.webp" alt="Cisterna regando vía en Tumbes" />
+            </div>
+            <div class="project-facts">
+              <div class="project-fact">
+                <strong>01</strong>
+                <span>🛣️ TRAMO VIAL</span>
+              </div>
+              <div class="project-fact">
+                <strong>04</strong>
+                <span>🕒 MESES</span>
+              </div>
+              <div class="project-fact">
+                <strong>S/ 24,303</strong>
+                <span>💵 PRESUPUESTO PMA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 02: UBICACIÓN REAL GOOGLE MAPS -->
+      <section class="slide-panel" id="slide-1">
+        <div class="location-slide">
+          <div class="location-copy">
+            <div class="section-label">
+              <span class="section-label__number">02</span>
+              <span class="section-label__rule"></span>
+              <span>UBICACIÓN DEL PROYECTO</span>
+            </div>
+            <h2 class="display-title">CERCADO DE<br /><span class="gradient-text">TUMBES.</span></h2>
+            <p class="feature-description">
+              Tramo urbano real sobre Google Maps Satelital (Datum UTM WGS 1984 Zona 17 Sur).
+            </p>
+            <div class="road-list">
+              <div class="road-row">
+                <span class="road-number road-number--green">01</span>
+                <div>
+                  <strong>CALLE MAYOR NOVOA</strong>
+                  <small>Desde Calle Bolívar hasta Jr. Francisco Navarrete (~210 m)</small>
+                </div>
+              </div>
+              <div class="road-row">
+                <span class="road-number road-number--blue">DME</span>
+                <div>
+                  <strong>RUTA DE ACARREO (5 KM SE)</strong>
+                  <small>Vía Pampa Grande hacia Depósito de Material Excedente</small>
+                </div>
+              </div>
+            </div>
+            <div class="feature-action">
+              <button class="next-link" type="button" onclick="goSlide(2)">
+                <span>ACERCAR AL TRAMO EN HD</span>
+                <span class="next-link__arrow">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="map-panel">
+            <div class="leaflet-host" id="mapUbicacion"></div>
+            <div class="map-toolbar">
+              <div class="map-chip">📍 GOOGLE MAPS SATELITAL · TRAMO REAL</div>
+              <div class="map-btn-group">
+                <button class="map-btn active" id="btn2Hyb" onclick="switchMap2('hyb', this)">Híbrido</button>
+                <button class="map-btn" id="btn2Sat" onclick="switchMap2('sat', this)">Satélite HD</button>
+              </div>
+            </div>
+            <div class="map-bottom-bar">
+              <div class="map-legend-pill">
+                <span><i class="swatch" style="background:#00c778;"></i> Tramo Mayor Novoa</span>
+                <label><input type="checkbox" onchange="window.MapasHDController.toggleDME2(this.checked)" /> Mostrar Ruta DME (5 km)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 03: ZOOM SATELITAL HD REALISTA DE LA CALLE -->
+      <section class="slide-panel" id="slide-2">
+        <div class="zoom-slide">
+          <div class="map-panel">
+            <div class="leaflet-host" id="mapZoomTramo"></div>
+            <div class="map-toolbar">
+              <div class="map-chip">🛰️ FONDO SATELITAL HD · CALLE REAL</div>
+              <div class="map-btn-group">
+                <button class="map-btn active" onclick="switchMap3('sat', this)">Satélite HD Puro</button>
+                <button class="map-btn" onclick="switchMap3('hyb', this)">Con Nombres</button>
+                <button class="map-btn" onclick="window.MapasHDController.resetZoom3()">↺ Centrar</button>
+              </div>
+            </div>
+            <div class="map-bottom-bar">
+              <div class="map-legend-pill">
+                <label><input type="checkbox" checked onchange="window.MapasHDController.toggleLayer3('aid', this.checked)" /><i class="swatch" style="background:#00e07f;"></i> AID (Calzada)</label>
+                <label><input type="checkbox" checked onchange="window.MapasHDController.toggleLayer3('aii', this.checked)" /><i class="swatch" style="background:#ffa400;"></i> AII (Entorno)</label>
+                <label><input type="checkbox" checked onchange="window.MapasHDController.toggleLayer3('schools', this.checked)" /><i class="swatch" style="background:#101c19;"></i> 4 Colegios</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="zoom-copy">
+            <div class="section-label">
+              <span class="section-label__number">03</span>
+              <span class="section-label__rule"></span>
+              <span>ZOOM AL TRAMO · FONDO REAL</span>
+            </div>
+            <h2 class="display-title">AQUÍ SE<br /><span class="gradient-text">RECONSTRUYE.</span></h2>
+            <div class="zoom-cards">
+              <div class="zoom-card zoom-card--green">
+                <strong>ÁREA DE INFLUENCIA DIRECTA (AID)</strong>
+                <small>Calzadas y veredas intervenidas de la Calle Mayor Novoa.</small>
+              </div>
+              <div class="zoom-card zoom-card--amber">
+                <strong>ÁREA DE INFLUENCIA INDIRECTA (AII)</strong>
+                <small>Manzanas urbanas colindantes y receptores sensibles.</small>
+              </div>
+              <div class="zoom-card zoom-card--blue">
+                <strong>4 INSTITUCIONES EDUCATIVAS</strong>
+                <small>I.E. 013 L. Rodríguez, I.E. 003 San José, I.E. 220 y I.E. 015.</small>
+              </div>
+            </div>
+            <div class="feature-action">
+              <button class="next-link" type="button" onclick="goSlide(3)">
+                <span>VER LOS 9 PROGRAMAS DEL PMA</span>
+                <span class="next-link__arrow">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 04: JERARQUIZACIÓN DE PROGRAMAS DEL PMA -->
+      <section class="slide-panel" id="slide-3">
+        <div class="programs-slide">
+          <div class="programs-head">
+            <div class="section-label">
+              <span class="section-label__number">04</span>
+              <span class="section-label__rule"></span>
+              <span>JERARQUIZACIÓN DEL PLAN</span>
+            </div>
+            <h2 class="display-title">PLAN DE MANEJO <span class="gradient-text">AMBIENTAL.</span></h2>
+            <p class="feature-description">
+              9 programas verificados de nuestro PMA. Cada color identifica sus medidas en el cronograma y en los módulos 3D.
+            </p>
+          </div>
+
+          <div class="program-grid" id="program-grid"></div>
+
+          <div class="programs-foot">
+            <span>TODOS LOS PROGRAMAS VALIDADOS CON EL EXPEDIENTE DEL CERCADO DE TUMBES</span>
+            <button class="next-link" type="button" onclick="goSlide(4)">
+              <span>VER CRONOGRAMA Y MEDIDAS</span>
+              <span class="next-link__arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 05: CRONOGRAMA MAESTRO Y TABLA DE MEDIDAS POR COLOR -->
+      <section class="slide-panel" id="slide-4">
+        <div class="gantt-matrix-slide">
+          <div class="gm-head">
+            <div>
+              <div class="section-label">
+                <span class="section-label__number">05</span>
+                <span class="section-label__rule"></span>
+                <span>CRONOGRAMA Y MEDIDAS DE CONTROL</span>
+              </div>
+              <h2 class="display-title">TODO EN <span class="gradient-text">SU MOMENTO.</span></h2>
+            </div>
+            <div class="gm-filter-bar" id="gm-filter-bar"></div>
+          </div>
+
+          <div class="gm-grid">
+            <!-- Cronograma Gantt -->
+            <div class="gm-card">
+              <div class="gm-card-title">
+                CRONOGRAMA DE OBRA Y PMA (4 MESES)
+                <span>Colores por programa</span>
+              </div>
+              <div class="gantt-months">
+                <span>ACTIVIDAD / PROGRAMA</span>
+                <span>MES 1</span><span>MES 2</span><span>MES 3</span><span>MES 4</span>
+              </div>
+              <div class="gantt-rows" id="gantt-rows"></div>
+            </div>
+
+            <!-- Tabla Actividad vs Medida de Control -->
+            <div class="gm-card">
+              <div class="gm-card-title">
+                ACTIVIDAD Y MEDIDA DE CONTROL TOMADA
+                <span>Sin repeticiones · Agrupado por color</span>
+              </div>
+              <div class="ctrl-table-wrap">
+                <table class="ctrl-table">
+                  <thead>
+                    <tr>
+                      <th style="width:26%;">Actividad</th>
+                      <th style="width:24%;">Programa</th>
+                      <th>Medida de Control Tomada</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ctrl-matrix-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 06: MÓDULO 00 3D · ESTACIÓN DE MONITOREO AMBIENTAL INICIAL -->
+      <section class="slide-panel" id="slide-5">
+        <div class="sim-slide">
+          <div class="sim-control">
+            <div class="sim-kicker"><span class="sim-live"></span> <span>MÓDULO 00 · ANTES DE INICIAR OBRA</span></div>
+            <h2 class="sim-title">Monitoreo de Calidad Ambiental</h2>
+            <p class="sim-desc">Instalación de los 3 equipos al costado de la Calle Mayor Novoa para registrar Línea Base y vigilar polvo y gases en obra.</p>
+            <div class="sim-tag" style="background:#245bff;color:#fff;">LÍNEA BASE Y CONTROL ECA</div>
+
+            <div class="mod00-big-btns">
+              <button class="mod00-btn" id="m0-btn-pq200" onclick="selectMod00('pq200')">
+                <strong>01 · Muestreador PQ200 (Partículas)</strong>
+                <span>Mide PM10 / PM2.5 · Ciclón VSCC + Foto Real</span>
+              </button>
+              <button class="mod00-btn" id="m0-btn-gases" onclick="selectMod00('gases')">
+                <strong>02 · Tren de Muestreo TM-100D7G (Gases)</strong>
+                <span>Mide SO₂, NO₂, H₂S, COV · Esquema + Foto Real</span>
+              </button>
+              <button class="mod00-btn" id="m0-btn-davis" onclick="selectMod00('davis')">
+                <strong>03 · Estación Davis Vantage Pro2 (Clima)</strong>
+                <span>Viento, Temperatura y Humedad · Foto Real</span>
+              </button>
+            </div>
+
+            <div class="sim-actions">
+              <button class="sim-play" onclick="selectMod00('all')">👁️ Ver los 3 Equipos</button>
+              <button class="sim-mit" id="btn-m0-wind" onclick="toggleMod00Wind()">🌬️ Viento: Normal</button>
+            </div>
+          </div>
+
+          <div class="sim-viewport mod00-viewport" id="mod00-viewport">
+            <div class="mod00-canvas-pane">
+              <canvas id="mod00-canvas"></canvas>
+              <div class="sim-overlay-badge">📡 MÓDULO 00 3D · CALLE MAYOR NOVOA</div>
+            </div>
+            <div class="mod00-detail-drawer" id="mod00-drawer">
+              <div class="drawer-head">
+                <h4 id="drawer-title">Equipo</h4>
+                <button class="drawer-close" onclick="selectMod00('all')">✕</button>
+              </div>
+              <div class="drawer-imgs" id="drawer-imgs"></div>
+              <div class="drawer-eca" id="drawer-eca"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 07: MÓDULO 01 3D · CERCO PERIMÉTRICO Y DESVÍOS SOBRE TERRENO REAL -->
+      <section class="slide-panel" id="slide-6">
+        <div class="sim-slide">
+          <div class="sim-control">
+            <div class="sim-kicker"><span class="sim-live"></span> <span id="sim-week">MÓDULO 01 · PASO 04</span></div>
+            <h2 class="sim-title" id="sim-title">Caseta, Baños, Cartel y Vigía</h2>
+            <p class="sim-desc" id="sim-desc">Caseta prefabricada (TR-29), 2 baños químicos portátiles (TR-20), cartel oficial (TR-73) y vigía señalero (TR-82).</p>
+            <div class="sim-tag" id="sim-tag">FRENTE LISTO PARA OBRA</div>
+            <div class="sim-programs" id="sim-programs"></div>
+            <div class="sim-timeline" id="sim-timeline" style="grid-template-columns: repeat(3, 1fr);"></div>
+            <div class="sim-actions">
+              <button class="sim-play" id="btn-sim-play" onclick="toggleSimPlay()">▶ Reproducir Secuencia</button>
+              <button class="sim-mit" onclick="resetSimMod01()">↺ Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="sim-viewport">
+            <canvas id="sim3d-canvas"></canvas>
+            <div class="sim-overlay-badge">🛰️ MÓDULO 01 3D · CALLE MAYOR NOVOA (ESCALA 1:1)</div>
+            <div class="sim-cam-bar">
+              <button class="sim-cam-btn is-active" onclick="setSimCam('general', this)">Vista General</button>
+              <button class="sim-cam-btn" onclick="setSimCam('union_base', this)">Cerco en Vereda</button>
+              <button class="sim-cam-btn" onclick="setSimCam('baches', this)">Pista Destruida</button>
+              <button class="sim-cam-btn" onclick="setSimCam('campamento', this)">Inicio: Casetas</button>
+              <button class="sim-cam-btn" onclick="setSimCam('residuos', this)">Residuos y Señales</button>
+              <button class="sim-cam-btn" onclick="setSimCam('vigia', this)">Vigía/Portón</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 08: MÓDULO 02 3D · FRESADO ASFÁLTICO, ASPERSIÓN Y DIÉSEL DB5 S-50 -->
+      <section class="slide-panel" id="slide-7">
+        <div class="sim-slide">
+          <div class="sim-control">
+            <div class="sim-kicker"><span class="sim-live"></span> <span>MÓDULO 02 · MES 1–2 (CRONOGRAMA PMA)</span></div>
+            <h2 class="sim-title">Fresado, Riego y Control de Gases</h2>
+            <p class="sim-desc">Fresadora Wirtgen W 210 Fi retirando la pista destruida con aspersión interna (TR-01), volquete con toldo húmedo (TR-04) y cambio preventivo de filtros + Diésel DB5 S-50 (TR-02).</p>
+            <div class="sim-tag" id="m2-status-tag">CONTROL ACTIVO: POLVO Y GASES BAJO ECA</div>
+            <div class="sim-programs">
+              <span class="sim-program" style="border-color:#00C379;"><i class="p-dot" style="background:#00C379;"></i>PREVENCIÓN Y MITIGACIÓN</span>
+              <span class="sim-program" style="border-color:#245BFF;"><i class="p-dot" style="background:#245BFF;"></i>MONITOREO PQ200</span>
+              <span class="sim-program" style="border-color:#08AFF0;"><i class="p-dot" style="background:#08AFF0;"></i>RESIDUOS PELIGROSOS</span>
+            </div>
+
+            <div style="margin-top:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 11px;">
+              <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#cbd5e1;margin-bottom:5px;">
+                <span>AVANCE DE FRESADO</span>
+                <span id="m2-meters">0.0 m fresados</span>
+              </div>
+              <div style="height:6px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;">
+                <div id="m2-bar" style="height:100%;width:28%;background:#00c778;"></div>
+              </div>
+            </div>
+
+            <div class="mod00-big-btns" style="margin-top:11px;gap:7px;">
+              <button class="mod00-btn is-active" id="m2-btn-spray" onclick="toggleM2Spray(this)" style="padding:9px 12px;">
+                <strong>💧 Aspersión Interna Fresadora (TR-01): ACTIVA</strong>
+                <span>Boquillas en tambor y faja abaten PM10 / PM2.5</span>
+              </button>
+              <button class="mod00-btn is-active" id="m2-btn-fuel" onclick="toggleM2Fuel(this)" style="padding:9px 12px;">
+                <strong>🔧 Filtros + Diésel DB5 S-50 (TR-02): ÓPTIMO</strong>
+                <span>Cambio de filtros aire/combustible y grifo certificado</span>
+              </button>
+              <button class="mod00-btn is-active" id="m2-btn-tarp" onclick="toggleM2Tarp(this)" style="padding:9px 12px;">
+                <strong>🟩 Toldo Húmedo Volquete (TR-04): CUBIERTO</strong>
+                <span>Evita dispersión de polvo en ruta al DME (5 km)</span>
+              </button>
+            </div>
+
+            <div class="sim-actions" style="margin-top:12px;">
+              <button class="sim-play" id="btn-m2-play" onclick="toggleM2Play()">⏸ Pausar</button>
+              <button class="sim-mit" onclick="resetM2()">↺ Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="sim-viewport">
+            <canvas id="mod02-canvas"></canvas>
+            <div class="sim-overlay-badge">🚜 MÓDULO 02 3D · FRESADO EN CALLE MAYOR NOVOA</div>
+            <div class="sim-cam-bar">
+              <button class="sim-cam-btn is-active" onclick="setM2Cam('convoy', this)">Vista Convoy</button>
+              <button class="sim-cam-btn" onclick="setM2Cam('tambor', this)">Aspersión Tambor</button>
+              <button class="sim-cam-btn" onclick="setM2Cam('filtros', this)">Filtros y Diésel S-50</button>
+              <button class="sim-cam-btn" onclick="setM2Cam('tolva', this)">Descarga y Toldo</button>
+              <button class="sim-cam-btn" onclick="setM2Cam('pq200', this)">Monitoreo PQ200</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 09: MÓDULO 03 3D · SUBRASANTE, SUBBASE Y BASE GRANULAR -->
+      <section class="slide-panel" id="slide-8">
+        <div class="sim-slide">
+          <div class="sim-control">
+            <div class="sim-kicker"><span class="sim-live"></span> <span>MÓDULO 03 · MES 2 (CRONOGRAMA PMA)</span></div>
+            <h2 class="sim-title" id="m3-title">Subrasante, Subbase y Base</h2>
+            <p class="sim-desc" id="m3-desc">Tren sincronizado: Motoniveladora CAT, Cisterna de Riego (TR-01) y Rodillo Vibratorio SINOMACH sobre Calle Mayor Novoa.</p>
+            <div class="sim-tag" id="m3-density-tag">CONO DE ARENA: EN COMPACTACIÓN (≥ 95% PROCTOR)</div>
+            <div class="sim-programs">
+              <span class="sim-program" style="border-color:#00C379;"><i class="p-dot" style="background:#00C379;"></i>PREVENCIÓN Y MITIGACIÓN</span>
+              <span class="sim-program" style="border-color:#FF4A3D;"><i class="p-dot" style="background:#FF4A3D;"></i>SST Y MAQUINARIA ≤ 4 AÑOS</span>
+            </div>
+
+            <div class="sim-timeline" id="m3-layers" style="grid-template-columns: repeat(3, 1fr);">
+              <button class="sim-step is-active" onclick="selectM3Layer(0, this)"><strong>01</strong><span>Subrasante (95%)</span></button>
+              <button class="sim-step" onclick="selectM3Layer(1, this)"><strong>02</strong><span>Subbase (98%)</span></button>
+              <button class="sim-step" onclick="selectM3Layer(2, this)"><strong>03</strong><span>Base (100%)</span></button>
+            </div>
+
+            <div class="mod00-big-btns" style="margin-top:11px;gap:7px;">
+              <button class="mod00-btn is-active" id="m3-btn-spray" onclick="toggleM3Spray(this)" style="padding:9px 12px;">
+                <strong>💧 Riego Cisterna (TR-01): ACTIVO</strong>
+                <span>Humedece el material y abate polvo en cuchilla/rodillo</span>
+              </button>
+              <button class="mod00-btn is-active" id="m3-btn-fuel" onclick="toggleM3Fuel(this)" style="padding:9px 12px;">
+                <strong>🔧 Maquinaria ≤ 4 Años + DB5 S-50 (TR-02): ÓPTIMO</strong>
+                <span>Combustión limpia y apagado en espera junto a colegios</span>
+              </button>
+            </div>
+
+            <div class="sim-actions" style="margin-top:12px;">
+              <button class="sim-play" id="btn-m3-play" onclick="toggleM3Play()">⏸ Pausar</button>
+              <button class="sim-mit" onclick="resetM3()">↺ Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="sim-viewport">
+            <canvas id="mod03-canvas"></canvas>
+            <div class="sim-overlay-badge">🚜 MÓDULO 03 3D · CAPAS VIALES EN CALLE MAYOR NOVOA</div>
+            <div class="sim-cam-bar">
+              <button class="sim-cam-btn is-active" onclick="setM3Cam('general', this)">Vista General</button>
+              <button class="sim-cam-btn" onclick="setM3Cam('motoniveladora', this)">Motoniveladora</button>
+              <button class="sim-cam-btn" onclick="setM3Cam('cisterna', this)">Cisterna Riego</button>
+              <button class="sim-cam-btn" onclick="setM3Cam('rodillo', this)">Rodillo SINOMACH</button>
+              <button class="sim-cam-btn" onclick="setM3Cam('densidad', this)">Cono de Arena</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 10: MÓDULO 04 3D · IMPRIMACIÓN MC-30, CURADO Y ASFALTADO -->
+      <section class="slide-panel" id="slide-9">
+        <div class="sim-slide">
+          <div class="sim-control">
+            <div class="sim-kicker"><span class="sim-live"></span> <span>MÓDULO 04 · MES 3 (CRONOGRAMA PMA)</span></div>
+            <h2 class="sim-title" id="m4-title">Imprimación, Curado y Asfaltado</h2>
+            <p class="sim-desc" id="m4-desc">Camión Imprimador EHR-600 (MC-30), curado 24–48 h y tren de carpeta asfáltica en caliente (145 °C) monitoreado por TM-100D7G.</p>
+            <div class="sim-tag" id="m4-status-tag">GASES/COV: CUMPLE ECA · 145 °C (≤ 155 °C)</div>
+            <div class="sim-programs">
+              <span class="sim-program" style="border-color:#245BFF;"><i class="p-dot" style="background:#245BFF;"></i>MONITOREO 100D7G</span>
+              <span class="sim-program" style="border-color:#7C5CFF;"><i class="p-dot" style="background:#7C5CFF;"></i>CONTINGENCIAS Y EXTINTOR</span>
+            </div>
+
+            <div class="sim-timeline" id="m4-stages" style="grid-template-columns: repeat(3, 1fr);">
+              <button class="sim-step" onclick="selectM4Stage(0, this)"><strong>01</strong><span>Imprimación MC-30</span></button>
+              <button class="sim-step" onclick="selectM4Stage(1, this)"><strong>02</strong><span>Curado 24–48h</span></button>
+              <button class="sim-step is-active" onclick="selectM4Stage(2, this)"><strong>03</strong><span>Asfaltado MAC</span></button>
+            </div>
+
+            <div class="mod00-big-btns" style="margin-top:11px;gap:7px;">
+              <button class="mod00-btn is-active" id="m4-btn-gas" onclick="toggleM4Gas(this)" style="padding:9px 12px;">
+                <strong>🌡️ Control Térmico ≤ 155 °C + DB5 S-50: ÓPTIMO</strong>
+                <span>Minimiza vapores COV, SO₂ y NO₂ en carpeta caliente</span>
+              </button>
+              <button class="mod00-btn is-active" id="m4-btn-spill" onclick="toggleM4Spill(this)" style="padding:9px 12px;">
+                <strong>🛡️ Bandejas Antiderrame MC-30 + Extintor PQS: ACTIVO</strong>
+                <span>Contención secundaria en limpieza de flauta y tanque</span>
+              </button>
+            </div>
+
+            <div class="sim-actions" style="margin-top:12px;">
+              <button class="sim-play" id="btn-m4-play" onclick="toggleM4Play()">⏸ Pausar</button>
+              <button class="sim-mit" onclick="resetM4()">↺ Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="sim-viewport">
+            <canvas id="mod04-canvas"></canvas>
+            <div class="sim-overlay-badge">🛣️ MÓDULO 04 3D · ASFALTADO EN CALLE MAYOR NOVOA</div>
+            <div class="sim-cam-bar">
+              <button class="sim-cam-btn is-active" onclick="setM4Cam('general', this)">Vista General</button>
+              <button class="sim-cam-btn" onclick="setM4Cam('imprimador', this)">Imprimador MC-30</button>
+              <button class="sim-cam-btn" onclick="setM4Cam('pavimentadora', this)">Pavimentadora CAT</button>
+              <button class="sim-cam-btn" onclick="setM4Cam('rodillos', this)">Rodillos</button>
+              <button class="sim-cam-btn" onclick="setM4Cam('monitoreo_gases', this)">Monitoreo 100D7G</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LÁMINA 11: MÓDULO 05 3D · PLAN DE CONTINGENCIAS -->
+      <section class="slide-panel" id="slide-10">
+        <div class="contingencias-frame-wrap">
+          <iframe class="contingencias-frame" id="contingencias-iframe" data-src="modulos_3d/contingencias_3d.html" title="Plan de Contingencias 3D BIM PMA"></iframe>
+        </div>
+      </section>
+
+      <!-- LÁMINA 12: CIERRE · GRACIAS -->
+      <section class="slide-panel" id="slide-11">
+        <div class="thanks-slide">
+          <div class="thanks-card">
+            <div class="cover-kicker" style="justify-content:center;">
+              <span class="cover-kicker__dot"></span>
+              CIERRE DE PRESENTACIÓN · LEY N° 30556
+            </div>
+            <h2 class="thanks-title"><span class="gradient-text">GRACIAS.</span></h2>
+            <p class="thanks-sub">
+              <strong>Plan de Manejo Ambiental</strong> · Reconstrucción de pistas en la <strong>Calle Mayor Novoa</strong> (entre Bolívar y Francisco Navarrete), Cercado de Tumbes.
+            </p>
+            <div class="thanks-kpis">
+              <div class="thanks-kpi"><strong>09</strong><span>Programas PMA</span></div>
+              <div class="thanks-kpi"><strong>04</strong><span>Meses de Obra</span></div>
+              <div class="thanks-kpi"><strong>S/ 24,303</strong><span>Presupuesto PMA</span></div>
+              <div class="thanks-kpi"><strong>100%</strong><span>Cumplimiento ECA</span></div>
+            </div>
+            <div class="thanks-actions">
+              <button class="thanks-btn" type="button" onclick="goSlide(0)">↺ VOLVER A LA PORTADA</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER NAVIGATION -->
+    <footer class="presentation-footer">
+      <div class="slide-nav-pills">
+        <button class="slide-pill is-active" onclick="goSlide(0)">01 · Portada</button>
+        <button class="slide-pill" onclick="goSlide(1)">02 · Ubicación</button>
+        <button class="slide-pill" onclick="goSlide(2)">03 · Zoom HD</button>
+        <button class="slide-pill" onclick="goSlide(3)">04 · Programas</button>
+        <button class="slide-pill" onclick="goSlide(4)">05 · Cronograma</button>
+        <button class="slide-pill" onclick="goSlide(5)">06 · M0 Monitoreo</button>
+        <button class="slide-pill" onclick="goSlide(6)">07 · M1 Cerco</button>
+        <button class="slide-pill" onclick="goSlide(7)">08 · M2 Fresado</button>
+        <button class="slide-pill" onclick="goSlide(8)">09 · M3 Capas</button>
+        <button class="slide-pill" onclick="goSlide(9)">10 · M4 Asfaltado</button>
+        <button class="slide-pill" onclick="goSlide(10)">11 · M5 Contingencias</button>
+        <button class="slide-pill" onclick="goSlide(11)">12 · Gracias</button>
+      </div>
+      <div class="footer-arrows">
+        <button class="arrow-btn" id="btnPrev" onclick="goSlide(currentSlide - 1)" disabled>←</button>
+        <button class="arrow-btn" id="btnNext" onclick="goSlide(currentSlide + 1)">→</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="js/datos_pma_nuevo.js"></script>
+  <script src="js/mapas_hd.js"></script>
+  <script src="js/pbr_textures.js"></script>
+  <script src="js/terreno_satelital_hd.js"></script>
+  <script src="js/entorno_urbano_tumbes.js"></script>
+  <script src="js/obra_provisional_pma.js"></script>
+  <script src="modulos_3d/mod00_monitoreo_real.js"></script>
+  <script src="modulos_3d/mod01_cerco_real.js"></script>
+  <script src="modulos_3d/mod02_fresadora_real.js"></script>
+  <script src="modulos_3d/mod03_capas_viales_real.js"></script>
+  <script src="modulos_3d/mod04_asfaltado_real.js"></script>
+
+  <script>
+    let currentSlide = 0;
+    const totalSlides = 12;
+    let activeProgFilter = 'all';
+    let mod00Initialized = false;
+    let simInitialized = false;
+    let mod02Initialized = false;
+    let mod03Initialized = false;
+    let mod04Initialized = false;
+
+    function progById(id) {
+      return window.PMA_NUEVO_DATA.programs.find(p => p.id === id) || window.PMA_NUEVO_DATA.programs[0];
+    }
+
+    function renderPrograms() {
+      const grid = document.getElementById('program-grid');
+      grid.innerHTML = window.PMA_NUEVO_DATA.programs.map(p => `
+        <div class="program-card" style="--pc:${p.color}; --pt:${p.textOn};">
+          <strong>${p.name}</strong>
+          <small>${p.detail}</small>
+        </div>
+      `).join('');
+    }
+
+    function renderGanttAndMatrix() {
+      const data = window.PMA_NUEVO_DATA;
+
+      // Filter pills
+      const usedProgs = ['prev', 'sen', 'sst', 'res', 'con', 'mon', 'cie', 'cap'];
+      const fBar = document.getElementById('gm-filter-bar');
+      fBar.innerHTML = `<button class="filter-pill is-active" onclick="filterByProgram('all', this)">Todos</button>` +
+        usedProgs.map(id => {
+          const p = progById(id);
+          return `<button class="filter-pill" onclick="filterByProgram('${id}', this)"><i class="p-dot" style="background:${p.color};"></i>${p.name.split(' ')[0]}</button>`;
+        }).join('');
+
+      // Gantt rows
+      document.getElementById('gantt-rows').innerHTML = data.ganttRows.map(row => {
+        const p = progById(row.program);
+        let trackInner = '';
+        if (row.points) {
+          trackInner = row.points.map(pt =>
+            `<i class="gantt-point" style="left:${(pt / 4) * 100}%; background:${p.color};"></i>`
+          ).join('');
+        } else {
+          trackInner = `<i class="gantt-bar ${row.continuous ? 'gantt-bar--soft' : ''}" style="left:${(row.start / 4) * 100}%; width:${(row.span / 4) * 100}%; background:${p.color};"></i>`;
+        }
+        return `
+          <div class="gantt-row" data-prog="${row.program}">
+            <span class="gantt-label"><i class="p-dot" style="background:${p.color};"></i>${row.activity}</span>
+            <span class="gantt-track">${trackInner}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Control Matrix rows
+      document.getElementById('ctrl-matrix-body').innerHTML = data.controlMatrix.map(item => {
+        const p = progById(item.program);
+        return `
+          <tr data-prog="${item.program}">
+            <td><b>${item.actividad}</b></td>
+            <td><span class="prog-badge" style="background:${p.color}; color:${p.textOn};">${p.name.split(' ')[0]}</span></td>
+            <td>${item.medida}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterByProgram(progId, btn) {
+      activeProgFilter = progId;
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+
+      document.querySelectorAll('.gantt-row, #ctrl-matrix-body tr').forEach(el => {
+        const match = (progId === 'all' || el.getAttribute('data-prog') === progId);
+        el.classList.toggle('is-dimmed', !match);
+      });
+    }
+
+    function goSlide(idx) {
+      if (idx < 0 || idx >= totalSlides) return;
+      currentSlide = idx;
+      document.querySelectorAll('.slide-panel').forEach((el, i) => {
+        el.classList.toggle('is-active', i === idx);
+      });
+      document.querySelectorAll('.slide-pill').forEach((el, i) => {
+        el.classList.toggle('is-active', i === idx);
+      });
+      document.getElementById('header-slide-counter').textContent = `LÁMINA ${String(idx + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+      document.getElementById('btnPrev').disabled = (idx === 0);
+      document.getElementById('btnNext').disabled = (idx === totalSlides - 1);
+
+      window.MapasHDController.invalidate(idx);
+      if (idx === 5) {
+        if (!mod00Initialized) {
+          window.Mod00MonitoreoReal.init('mod00-canvas');
+          mod00Initialized = true;
+        }
+        setTimeout(() => window.Mod00MonitoreoReal.resize(), 60);
+      }
+      if (idx === 6) {
+        if (!simInitialized) {
+          window.Mod01CercoReal.init('sim3d-canvas');
+          renderSimTimeline();
+          selectSimStep(4);
+          simInitialized = true;
+        }
+        setTimeout(() => window.Mod01CercoReal.resize(), 60);
+      }
+      if (idx === 7) {
+        if (!mod02Initialized) {
+          window.Mod02FresadoraReal.init('mod02-canvas');
+          mod02Initialized = true;
+        }
+        setTimeout(() => window.Mod02FresadoraReal.resize(), 60);
+      }
+      if (idx === 8) {
+        if (!mod03Initialized) {
+          window.Mod03CapasVialesReal.init('mod03-canvas');
+          mod03Initialized = true;
+        }
+        setTimeout(() => window.Mod03CapasVialesReal.resize(), 60);
+      }
+      if (idx === 9) {
+        if (!mod04Initialized) {
+          window.Mod04AsfaltadoReal.init('mod04-canvas');
+          mod04Initialized = true;
+        }
+        setTimeout(() => window.Mod04AsfaltadoReal.resize(), 60);
+      }
+      if (idx === 10) {
+        const ifr = document.getElementById('contingencias-iframe');
+        if (ifr && !ifr.getAttribute('src')) {
+          ifr.setAttribute('src', ifr.getAttribute('data-src'));
+        }
+      }
+    }
+
+    const MOD00_DRAWERS = {
+      pq200: {
+        title: 'Muestreador Low-Vol BGI PQ200 (Partículas)',
+        imgs: `
+          <div class="drawer-img-box"><img src="img/pq200_real.png" onclick="openLightbox(this.src)" alt="PQ200 Real"/><span>Equipo Real (Clic para ampliar)</span></div>
+          <div class="drawer-img-box"><img src="img/pq200_esquema.jpg" onclick="openLightbox(this.src)" alt="Ciclón VSCC"/><span>Diseño y Separación Ciclón VSCC (Clic para ampliar)</span></div>
+        `,
+        eca: '<b>ECA Aire (24h):</b> PM10 ≤ 100 µg/m³ · PM2.5 ≤ 50 µg/m³.<br><b>Controla:</b> Polvo de fresadora, volquetes, motoniveladora y rodillo (16.67 L/min).'
+      },
+      gases: {
+        title: 'Tren de Muestreo de Gases TM-100D7G',
+        imgs: `
+          <div class="drawer-img-box"><img src="img/gases_real.jpg" onclick="openLightbox(this.src)" alt="TM-100D7G Real"/><span>Equipo Real (Clic para ampliar)</span></div>
+          <div class="drawer-img-box"><img src="img/gases_esquema.jpg" onclick="openLightbox(this.src)" alt="Esquema Tren de Gases"/><span>Diseño y Esquema de Absorción (Clic para ampliar)</span></div>
+        `,
+        eca: '<b>ECA Aire:</b> SO₂ ≤ 250 (24h) · NO₂ ≤ 200 (1h) · CO ≤ 10,000 µg/m³ (8h).<br><b>Controla:</b> Escapes diésel, imprimación MC-30 y asfaltado en caliente.'
+      },
+      davis: {
+        title: 'Estación Meteorológica Davis Vantage Pro2',
+        imgs: `
+          <div class="drawer-img-box"><img src="img/davis_real.png" onclick="openLightbox(this.src)" alt="Davis Pro2 Real"/><span>Equipo Real en Campo</span></div>
+          <div class="davis-sensors-card">
+            <div class="davis-sensor-item"><strong>🌬️ Anemómetro y Veleta</strong>Velocidad y dirección del viento para ubicar PQ200 y 100D7G a barlovento / sotavento.</div>
+            <div class="davis-sensor-item"><strong>🌡️ Escudo de Radiación (5 Platos)</strong>Mide Temperatura (19.9–25.2 °C) y Humedad Relativa (81–91.9 %) en Tumbes.</div>
+            <div class="davis-sensor-item"><strong>🌧️ Pluviómetro con Púas Anti-aves</strong>Registra precipitación y valida condiciones climáticas durante el muestreo.</div>
+            <div class="davis-sensor-item"><strong>☀️ Panel Solar Fotovoltaico</strong>Alimentación autónoma continua durante los 4 meses de obra.</div>
+          </div>
+        `,
+        eca: '<b>Línea Base Tumbes:</b> T° 19.9–25.2 °C · HR 81–91.9 % · Viento y Pluviómetro.<br><b>Función:</b> Define dirección de pluma hacia I.E. 003 San José e I.E. 013 Leonardo Rodríguez.'
+      }
+    };
+
+    function selectMod00(mode) {
+      ['pq200', 'gases', 'davis'].forEach(k => {
+        const b = document.getElementById('m0-btn-' + k);
+        if (b) b.classList.toggle('is-active', k === mode);
+      });
+      const vp = document.getElementById('mod00-viewport');
+      if (mode === 'all' || !MOD00_DRAWERS[mode]) {
+        vp.classList.remove('has-detail');
+      } else {
+        const d = MOD00_DRAWERS[mode];
+        document.getElementById('drawer-title').textContent = d.title;
+        document.getElementById('drawer-imgs').innerHTML = d.imgs;
+        document.getElementById('drawer-eca').innerHTML = d.eca;
+        vp.classList.add('has-detail');
+      }
+      window.Mod00MonitoreoReal.resize();
+      window.Mod00MonitoreoReal.focusInstrument(mode);
+    }
+
+    function openLightbox(src) {
+      const lb = document.getElementById('img-lightbox');
+      document.getElementById('lightbox-img').src = src;
+      lb.classList.add('is-open');
+    }
+
+    function toggleMod00Wind() {
+      const gust = window.Mod00MonitoreoReal.toggleWind();
+      document.getElementById('btn-m0-wind').textContent = gust ? '🌬️ Viento: Ráfaga' : '🌬️ Viento: Normal';
+    }
+
+    function renderSimTimeline() {
+      const names = ['Dados en Vereda', 'Postes + Arriostres', 'Malla + Portón', 'Casetas + Vigía', 'Residuos Pelig./No Pelig.'];
+      document.getElementById('sim-timeline').innerHTML = names.map((n, i) => `
+        <button class="sim-step ${i === 4 ? 'is-active' : ''}" onclick="selectSimStep(${i})">
+          <strong>0${i + 1}</strong>
+          <span>${n}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectSimStep(idx) {
+      const meta = window.Mod01CercoReal.setStep(idx);
+      document.getElementById('sim-week').textContent = `MÓDULO 01 · ${meta.week}`;
+      document.getElementById('sim-title').textContent = meta.title;
+      document.getElementById('sim-desc').textContent = meta.desc;
+      document.getElementById('sim-tag').textContent = meta.tag;
+      document.getElementById('sim-programs').innerHTML = meta.progs.map(id => {
+        const p = progById(id);
+        return `<span class="sim-program" style="border-color:${p.color};"><i class="p-dot" style="background:${p.color};"></i>${p.name.toUpperCase()}</span>`;
+      }).join('');
+      document.querySelectorAll('.sim-step').forEach((b, i) => b.classList.toggle('is-active', i === idx));
+    }
+
+    window.onMod01StepChange = (step) => selectSimStep(step);
+    window.onMod01PlayEnd = () => { document.getElementById('btn-sim-play').textContent = '▶ Reproducir Secuencia'; };
+
+    function toggleSimPlay() {
+      const playing = window.Mod01CercoReal.togglePlay();
+      document.getElementById('btn-sim-play').textContent = playing ? '⏸ Pausar' : '▶ Reproducir Secuencia';
+    }
+
+    function resetSimMod01() {
+      window.Mod01CercoReal.reset();
+      selectSimStep(0);
+      document.getElementById('btn-sim-play').textContent = '⏸ Pausar';
+    }
+
+    function setSimCam(mode, btn) {
+      document.querySelectorAll('#slide-6 .sim-cam-btn').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      window.Mod01CercoReal.setCamera(mode);
+    }
+
+    window.onMod02Progress = (pct, meters) => {
+      const b = document.getElementById('m2-bar');
+      const m = document.getElementById('m2-meters');
+      if (b) b.style.width = `${Math.round(pct * 100)}%`;
+      if (m) m.textContent = `${meters.toFixed(1)} m fresados`;
+    };
+
+    function toggleM2Spray(btn) {
+      const on = window.Mod02FresadoraReal.toggleSpray();
+      btn.classList.toggle('is-active', on);
+      btn.querySelector('strong').textContent = on
+        ? '💧 Aspersión Interna Fresadora (TR-01): ACTIVA'
+        : '⚠️ Aspersión Interna Fresadora: APAGADA (POLVO PM10)';
+    }
+
+    function toggleM2Fuel(btn) {
+      const ok = window.Mod02FresadoraReal.toggleFuelFilter();
+      btn.classList.toggle('is-active', ok);
+      btn.querySelector('strong').textContent = ok
+        ? '🔧 Filtros + Diésel DB5 S-50 (TR-02): ÓPTIMO'
+        : '⚠️ Filtros Sucios / Combustible Sin Control (HUMO NEGRO)';
+    }
+
+    function toggleM2Tarp(btn) {
+      const on = window.Mod02FresadoraReal.toggleTarp();
+      btn.classList.toggle('is-active', on);
+      btn.querySelector('strong').textContent = on
+        ? '🟩 Toldo Húmedo Volquete (TR-04): CUBIERTO'
+        : '⚠️ Toldo Volquete: DESCUBIERTO';
+    }
+
+    function toggleM2Play() {
+      const p = window.Mod02FresadoraReal.togglePlay();
+      document.getElementById('btn-m2-play').textContent = p ? '⏸ Pausar' : '▶ Reproducir';
+    }
+
+    function resetM2() {
+      window.Mod02FresadoraReal.reset();
+      document.getElementById('btn-m2-play').textContent = '⏸ Pausar';
+    }
+
+    function setM2Cam(mode, btn) {
+      document.querySelectorAll('#slide-7 .sim-cam-btn').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      window.Mod02FresadoraReal.setCamera(mode);
+    }
+
+    // ---- MÓDULO 03 ----
+    window.onMod03Progress = (pct, densityOk, req) => {
+      const tag = document.getElementById('m3-density-tag');
+      if (tag) tag.textContent = densityOk ? `CONO DE ARENA: APROBADO (${req})` : `CONO DE ARENA: EN COMPACTACIÓN (${req})`;
+    };
+    function selectM3Layer(idx, btn) {
+      document.querySelectorAll('#m3-layers .sim-step').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      const m = window.Mod03CapasVialesReal.setLayer(idx, true);
+      document.getElementById('m3-title').textContent = m.name;
+      document.getElementById('m3-desc').textContent = m.desc;
+    }
+    function toggleM3Spray(btn) {
+      const on = window.Mod03CapasVialesReal.toggleSpray();
+      btn.classList.toggle('is-active', on);
+      btn.querySelector('strong').textContent = on ? '💧 Riego Cisterna (TR-01): ACTIVO' : '⚠️ Riego Cisterna: APAGADO (POLVO EN OBRA)';
+    }
+    function toggleM3Fuel(btn) {
+      const ok = window.Mod03CapasVialesReal.toggleFuel();
+      btn.classList.toggle('is-active', ok);
+      btn.querySelector('strong').textContent = ok ? '🔧 Maquinaria ≤ 4 Años + DB5 S-50 (TR-02): ÓPTIMO' : '⚠️ Emisiones Altas Diésel (SIN CONTROL)';
+    }
+    function toggleM3Play() {
+      const p = window.Mod03CapasVialesReal.togglePlay();
+      document.getElementById('btn-m3-play').textContent = p ? '⏸ Pausar' : '▶ Reproducir';
+    }
+    function resetM3() { window.Mod03CapasVialesReal.reset(); document.getElementById('btn-m3-play').textContent = '⏸ Pausar'; }
+    function setM3Cam(mode, btn) {
+      document.querySelectorAll('#slide-8 .sim-cam-btn').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      window.Mod03CapasVialesReal.setCamera(mode);
+    }
+
+    // ---- MÓDULO 04 ----
+    function selectM4Stage(idx, btn) {
+      document.querySelectorAll('#m4-stages .sim-step').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      const m = window.Mod04AsfaltadoReal.setStage(idx, true);
+      document.getElementById('m4-title').textContent = m.name;
+      document.getElementById('m4-desc').textContent = m.desc;
+    }
+    function toggleM4Gas(btn) {
+      const ok = window.Mod04AsfaltadoReal.toggleGasControl();
+      btn.classList.toggle('is-active', ok);
+      btn.querySelector('strong').textContent = ok ? '🌡️ Control Térmico ≤ 155 °C + DB5 S-50: ÓPTIMO' : '⚠️ Sobrecalentado 175 °C (HUMO COV/SO₂)';
+      document.getElementById('m4-status-tag').textContent = ok ? 'GASES/COV: CUMPLE ECA · 145 °C (≤ 155 °C)' : 'GASES/COV: EXCEDE ECA · 175 °C (SIN CONTROL)';
+    }
+    function toggleM4Spill(btn) {
+      const ok = window.Mod04AsfaltadoReal.toggleSpillControl();
+      btn.classList.toggle('is-active', ok);
+      btn.querySelector('strong').textContent = ok ? '🛡️ Bandejas Antiderrame MC-30 + Extintor PQS: ACTIVO' : '⚠️ Sin Bandejas Antiderrame (DERRAME MC-30)';
+    }
+    function toggleM4Play() {
+      const p = window.Mod04AsfaltadoReal.togglePlay();
+      document.getElementById('btn-m4-play').textContent = p ? '⏸ Pausar' : '▶ Reproducir';
+    }
+    function resetM4() { window.Mod04AsfaltadoReal.reset(); document.getElementById('btn-m4-play').textContent = '⏸ Pausar'; }
+    function setM4Cam(mode, btn) {
+      document.querySelectorAll('#slide-9 .sim-cam-btn').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      window.Mod04AsfaltadoReal.setCamera(mode);
+    }
+
+    function switchMap2(mode, btn) {
+      btn.parentElement.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window.MapasHDController.setBaseMap2(mode);
+    }
+
+    function switchMap3(mode, btn) {
+      btn.parentElement.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window.MapasHDController.setBaseMap3(mode);
+    }
+
+    function toggleFull() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft') goSlide(currentSlide - 1);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPrograms();
+      renderGanttAndMatrix();
+      window.MapasHDController.initMaps();
+    });
+  </script>
+  <div class="img-lightbox" id="img-lightbox" onclick="this.classList.remove('is-open')">
+    <img id="lightbox-img" src="" alt="Vista Ampliada" />
+  </div>
+</body>
+</html>

@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 07 · Plan de Contingencias 3D (BIM PMA)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #0b1120;
+            user-select: none;
+        }
+        #viewport-3d {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            outline: none;
+            cursor: grab;
+        }
+        #viewport-3d:active {
+            cursor: grabbing;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Glassmorphism panels */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 20px 45px -12px rgba(2, 6, 23, 0.65);
+        }
+        /* Custom scrollbar for protocol list */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 99px; }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.92); opacity: 0.9; }
+            70% { transform: scale(1.35); opacity: 0; }
+            100% { transform: scale(1.35); opacity: 0; }
+        }
+        .pulse-dot::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 9999px;
+            background: currentColor;
+            animation: pulse-ring 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        /* Floating 3D HTML Labels */
+        .bim-tag {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.15s ease;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased">
+
+    <!-- Lienzo 3D Principal -->
+    <canvas id="viewport-3d"></canvas>
+
+    <!-- Capa de Etiquetas 3D Proyectadas -->
+    <div id="labels-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+    <!-- Barra Superior BIM Telemetry -->
+    <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <!-- Identificador del Módulo -->
+        <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center shadow-lg shadow-red-900/30 shrink-0">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 font-mono-tech">BIM · PMA MÓDULO 07</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-mono-tech">LOD 350</span>
+                </div>
+                <h1 class="text-sm sm:text-base font-bold text-white leading-tight">Plan de Contingencias y Respuesta a Emergencias</h1>
+            </div>
+        </div>
+
+        <!-- Controles de Cámara y Visualización -->
+        <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1 pointer-events-auto overflow-x-auto max-w-full">
+            <button onclick="setCameraPreset('general')" data-cam="general" class="cam-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 shadow transition whitespace-nowrap">
+                Vista General
+            </button>
+            <button onclick="setCameraPreset('foco')" data-cam="foco" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 transition whitespace-nowrap">
+                Primer Plano
+            </button>
+            <button onclick="setCameraPreset('brigada')" data-cam="brigada" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 transition whitespace-nowrap">
+                Ángulo Brigada
+            </button>
+            <button onclick="setCameraPreset('aerea')" data-cam="aerea" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 transition whitespace-nowrap">
+                Vista Aérea
+            </button>
+            <div class="w-px h-5 bg-slate-700/80 mx-1"></div>
+            <button id="btn-labels" onclick="toggleLabels()" title="Mostrar/Ocultar Etiquetas BIM" class="p-1.5 rounded-xl bg-slate-800/90 text-amber-400 hover:bg-slate-700 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                </svg>
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" title="Activar/Silenciar Audio de Simulacro" class="p-1.5 rounded-xl bg-slate-800/90 text-slate-400 hover:text-white hover:bg-slate-700 transition">
+                <svg id="icon-sound-off" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+                <svg id="icon-sound-on" class="w-4 h-4 hidden text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Panel Lateral Izquierdo: Ficha Técnica y Protocolo de Respuesta -->
+    <aside class="fixed top-20 left-3 z-20 w-[calc(100vw-24px)] sm:w-[375px] max-h-[calc(100vh-175px)] flex flex-col glass-panel rounded-2xl overflow-hidden transition-all duration-300">
+        <!-- Encabezado del Escenario -->
+        <div class="p-4 border-b border-slate-800/90">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span id="scen-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono-tech">
+                    SIMULACRO MES 2 · CÓDIGO ROJO
+                </span>
+                <span id="scen-timer" class="text-xs font-mono-tech text-slate-400">T+ 00:00s</span>
+            </div>
+            <h2 id="scen-title" class="text-base font-bold text-white leading-snug">
+                Incendio en Excavadora Hidráulica
+            </h2>
+
+            <!-- Indicador de Estado -->
+            <div id="status-banner" class="mt-3 flex items-center justify-between px-3 py-2 rounded-xl bg-red-950/75 border border-red-500/40">
+                <div class="flex items-center gap-2.5">
+                    <span id="status-dot" class="relative w-2.5 h-2.5 rounded-full bg-red-500 text-red-500 pulse-dot"></span>
+                    <span id="status-text" class="text-xs font-bold tracking-wide text-red-200 uppercase">Emergencia Activa · Sin Mitigación</span>
+                </div>
+                <span id="mitigation-pct" class="text-xs font-mono-tech font-bold text-red-300">0%</span>
+            </div>
+
+            <!-- Barra de Progreso de Mitigación -->
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+                <div id="mitigation-bar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Lista de Pasos del Protocolo -->
+        <div class="p-4 overflow-y-auto space-y-2.5 flex-1">
+            <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <span>Secuencia Operativa (Brigada)</span>
+                <span id="steps-counter" class="font-mono-tech text-slate-300">0 / 4</span>
+            </div>
+            <div id="protocol-steps" class="space-y-2">
+                <!-- Generado dinámicamente -->
+            </div>
+
+            <!-- Equipamiento / EPP Requerido -->
+            <div class="pt-2 border-t border-slate-800/80">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Recursos & EPP Asignados</div>
+                <div id="epp-tags" class="flex flex-wrap gap-1.5">
+                    <!-- Generado dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Dock Inferior: Selector de Escenarios y Acción Principal -->
+    <footer class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-24px)] max-w-4xl">
+        <div class="glass-panel rounded-2xl sm:rounded-full p-2 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <!-- Selector de Escenarios -->
+            <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto">
+                <button onclick="selectScenario(0)" data-scen="0" class="scen-btn px-3.5 py-2 rounded-xl sm:rounded-full text-xs font-semibold text-slate-300 hover:bg-slate-800 transition flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span>1. Derrame</span>
+                </button>
+                <button onclick="selectScenario(1)" data-scen="1" class="scen-btn active px-3.5 py-2 rounded-xl sm:rounded-full text-xs font-bold bg-amber-500 text-slate-950 shadow-md transition flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                    <span>2. Incendio</span>
+                </button>
+                <button onclick="selectScenario(2)" data-scen="2" class="scen-btn px-3.5 py-2 rounded-xl sm:rounded-full text-xs font-semibold text-slate-300 hover:bg-slate-800 transition flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>3. Sismo</span>
+                </button>
+            </div>
+
+            <!-- Botón de Acción Principal -->
+            <button id="btn-action" onclick="toggleResponse()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 shadow-lg shadow-emerald-950/50 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
+                <svg id="btn-action-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="btn-action-text">Activar Plan de Contingencias</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Three.js r128 + OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // =========================================================================
+        // 1. DATOS DE ESCENARIOS DEL PLAN DE CONTINGENCIAS (PMA)
+        // =========================================================================
+        const SCENARIOS = [
+            {
+                id: 'derrame',
+                cam: 'general',
+                badge: 'SIMULACRO MES 1 · HIDROCARBUROS',
+                title: 'Derrame de Combustible en Cilindros de Suministro',
+                codeColor: 'amber',
+                steps: [
+                    'Enderezado y sellado inmediato del cilindro de 55 gal volcado.',
+                    'Confinamiento perimetral con salchichas y barreras absorbentes.',
+                    'Aplicación de paños oleofílicos y tierra de diatomeas sobre mancha.',
+                    'Recolección de residuos peligrosos en cilindro rojo hermético.'
+                ],
+                epp: ['Kit Antiderrames', 'Guantes Nitrilo', 'Respirador Vapores', 'Barreras Oleofílicas', 'Bandeja Contención']
+            },
+            {
+                id: 'incendio',
+                cam: 'general',
+                badge: 'SIMULACRO MES 2 · CÓDIGO ROJO',
+                title: 'Incendio en Excavadora Hidráulica (Motor / Cabina)',
+                codeColor: 'red',
+                steps: [
+                    'Apagado inmediato del motor, activación de alarma y corte de combustible.',
+                    'Delimitación del perímetro de seguridad con conos a distancia segura.',
+                    'Ataque en posición estable apuntando la boquilla a la base del fuego (barrido).',
+                    'Enfriamiento del compartimento hidráulico y verificación térmica final.'
+                ],
+                epp: ['Extintor PQS 12kg', 'Extintor CO₂', 'Traje Ignífugo', 'Careta Facial', 'Conos Perimetrales']
+            },
+            {
+                id: 'sismo',
+                cam: 'general',
+                badge: 'SIMULACRO MES 4 · EVACUACIÓN',
+                title: 'Sismo de Gran Magnitud (7.5 Mw) en Obra',
+                codeColor: 'emerald',
+                steps: [
+                    'Paralización inmediata de izajes, excavaciones y trabajos en altura.',
+                    'Evacuación ordenada siguiendo rutas señalizadas hacia Zona Segura.',
+                    'Concentración en Círculo de Seguridad y conteo de personal (Brigada).',
+                    'Inspección estructural de andamios, taludes y redes antes de reingresar.'
+                ],
+                epp: ['Casco Barbiquejo', 'Chaleco Brigadista', 'Botiquín Trauma', 'Camilla Rígida', 'Megáfono / Radio']
+            }
+        ];
+
+        // Estado global de la simulación
+        const state = {
+            scenarioIndex: 1,       // Inicia en Incendio (Mes 2)
+            activeCamPreset: 'general',
+            planActive: false,      // Si el plan de contingencias fue activado
+            mitigation: 0,          // Progreso de 0 a 1
+            elapsedTime: 0,
+            showLabels: true,
+            soundEnabled: false
+        };
+
+        // =========================================================================
+        // 2. SINTETIZADOR DE AUDIO WEB (SIN DEPENDENCIAS EXTERNAS)
+        // =========================================================================
+        let audioCtx = null;
+        let alarmInterval = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, vol = 0.08) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function updateAlarmLoop() {
+            if (alarmInterval) {
+                clearInterval(alarmInterval);
+                alarmInterval = null;
+            }
+            if (!state.soundEnabled) return;
+
+            alarmInterval = setInterval(() => {
+                if (!state.soundEnabled) return;
+                if (!state.planActive) {
+                    playTone(state.scenarioIndex === 2 ? 420 : 780, 'sawtooth', 0.28, 0.05);
+                    setTimeout(() => playTone(state.scenarioIndex === 2 ? 320 : 620, 'sawtooth', 0.28, 0.05), 320);
+                } else if (state.mitigation < 0.98) {
+                    playTone(523.25, 'sine', 0.15, 0.03);
+                }
+            }, 1400);
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+            if (state.soundEnabled) {
+                initAudio();
+                playTone(660, 'sine', 0.15, 0.06);
+                updateAlarmLoop();
+            } else if (alarmInterval) {
+                clearInterval(alarmInterval);
+            }
+        }
+
+        // =========================================================================
+        // 3. GENERADOR DE TEXTURAS PROCEDURALES PBR (CANVAS)
+        // =========================================================================
+        function createConcreteTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(0, 0, 512, 512);
+            for (let i = 0; i < 9000; i++) {
+                const v = 130 + Math.floor(Math.random() * 45);
+                ctx.fillStyle = `rgba(${v},${v+4},${v+10},0.25)`;
+                ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+            }
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(2, 2, 508, 508);
+            ctx.beginPath();
+            ctx.moveTo(256, 0); ctx.lineTo(256, 512);
+            ctx.moveTo(0, 256); ctx.lineTo(512, 256);
+            ctx.stroke();
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(8, 8);
+            return tex;
+        }
+
+        function createAsphaltTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, 512, 512);
+            for (let i = 0; i < 12000; i++) {
+                const v = 20 + Math.floor(Math.random() * 35);
+                ctx.fillStyle = `rgba(${v},${v+5},${v+12},0.45)`;
+                ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+            }
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(248, 20, 16, 180);
+            ctx.fillRect(248, 310, 16, 180);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(1, 6);
+            return tex;
+        }
+
+        function createHazardTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(0, 0, 256, 256);
+            ctx.fillStyle = '#0f172a';
+            for (let i = -256; i < 512; i += 48) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i + 24, 0);
+                ctx.lineTo(i - 104, 256);
+                ctx.lineTo(i - 128, 256);
+                ctx.closePath();
+                ctx.fill();
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(4, 1);
+            return tex;
+        }
+
+        function createSafeZoneTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 512, 512);
+
+            ctx.beginPath();
+            ctx.arc(256, 256, 240, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+            ctx.fill();
+            ctx.lineWidth = 18;
+            ctx.strokeStyle = '#10b981';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(256, 256, 205, 0, Math.PI * 2);
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 175px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('S', 256, 225);
+
+            ctx.font = 'bold 34px Inter, sans-serif';
+            ctx.fillText('ZONA SEGURA', 256, 355);
+            ctx.font = 'bold 24px Inter, sans-serif';
+            ctx.fillStyle = '#a7f3d0';
+            ctx.fillText('EN CASO DE SISMO', 256, 392);
+
+            return new THREE.CanvasTexture(c);
+        }
+
+        function createGroundGridTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, 512, 512);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i <= 512; i += 64) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(24, 24);
+            return tex;
+        }
+
+        function createDrumEmblemTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 256;
+            const ctx = c.getContext('2d');
+            // Fondo metálico gris oscuro con brillo vertical
+            const grad = ctx.createLinearGradient(0, 0, 512, 0);
+            grad.addColorStop(0, '#18181b');
+            grad.addColorStop(0.25, '#3f3f46');
+            grad.addColorStop(0.5, '#27272a');
+            grad.addColorStop(0.85, '#18181b');
+            grad.addColorStop(1, '#27272a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 256);
+
+            // Emblema circular amarillo con gota de combustible en el frente
+            const cx = 256, cy = 128, r = 56;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fill();
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#09090b';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, r - 8, 0, Math.PI * 2);
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#09090b';
+            ctx.stroke();
+
+            // Icono de gota oscura
+            ctx.fillStyle = '#18181b';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 30);
+            ctx.bezierCurveTo(cx + 24, cy - 2, cx + 26, cy + 28, cx, cy + 30);
+            ctx.bezierCurveTo(cx - 26, cy + 28, cx - 24, cy - 2, cx, cy - 30);
+            ctx.fill();
+
+            // Brillo interno de la gota
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.ellipse(cx - 7, cy + 8, 3.5, 9, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            return new THREE.CanvasTexture(c);
+        }
+
+        // =========================================================================
+        // 4. INICIALIZACIÓN DE LA ESCENA THREE.JS
+        // =========================================================================
+        const canvas = document.getElementById('viewport-3d');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.011);
+
+        const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 250);
+        camera.position.set(18, 13, 22);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.maxPolarAngle = Math.PI / 2 - 0.04;
+        controls.minDistance = 6;
+        controls.maxDistance = 65;
+        controls.target.set(2, 1.5, 2);
+
+        // Iluminación Profesional
+        const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.85);
+        scene.add(hemiLight);
+
+        const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+        sunLight.position.set(26, 38, 22);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.camera.near = 5;
+        sunLight.shadow.camera.far = 95;
+        const d = 28;
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        sunLight.shadow.bias = -0.0005;
+        scene.add(sunLight);
+
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+        rimLight.position.set(-22, 14, -20);
+        scene.add(rimLight);
+
+        // =========================================================================
+        // 5. CONSTRUCCIÓN DEL MODELO BIM DE OBRA (3 ZONAS DE CONTINGENCIA)
+        // =========================================================================
+        const concreteTex = createConcreteTexture();
+        const asphaltTex = createAsphaltTexture();
+        const hazardTex = createHazardTexture();
+        const safeZoneTex = createSafeZoneTexture();
+        const groundGridTex = createGroundGridTexture();
+
+        // Terreno base y plataforma industrial
+        const terrain = new THREE.Mesh(
+            new THREE.PlaneGeometry(160, 160),
+            new THREE.MeshStandardMaterial({ map: groundGridTex, roughness: 0.9, metalness: 0.1 })
+        );
+        terrain.rotation.x = -Math.PI / 2;
+        terrain.receiveShadow = true;
+        scene.add(terrain);
+
+        // Losa principal de operaciones BIM
+        const mainSlab = new THREE.Mesh(
+            new THREE.BoxGeometry(34, 0.3, 26),
+            new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.78, metalness: 0.08 })
+        );
+        mainSlab.position.set(0, 0.15, 0);
+        mainSlab.receiveShadow = true;
+        scene.add(mainSlab);
+
+        // Borde perimetral de seguridad en la losa
+        const slabBorder = new THREE.Mesh(
+            new THREE.BoxGeometry(34.3, 0.26, 26.3),
+            new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.6 })
+        );
+        slabBorder.position.set(0, 0.13, 0);
+        scene.add(slabBorder);
+
+        // Vía de acceso asfaltada
+        const accessRoad = new THREE.Mesh(
+            new THREE.BoxGeometry(6.5, 0.32, 36),
+            new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.85 })
+        );
+        accessRoad.position.set(-12.5, 0.16, 4);
+        accessRoad.receiveShadow = true;
+        scene.add(accessRoad);
+
+        // Helper para crear brigadistas / trabajadores 3D articulados
+        function createWorker(shirtColor, helmetColor, hasExtinguisher = false) {
+            const g = new THREE.Group();
+            const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
+            const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.5 });
+
+            // Piernas (en postura firme y separada si usa extintor)
+            const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.78, 10), legMat);
+            legL.position.set(-0.15, 0.39, hasExtinguisher ? 0.12 : 0);
+            legL.rotation.x = hasExtinguisher ? -0.12 : 0;
+            legL.castShadow = true;
+
+            const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.78, 10), legMat);
+            legR.position.set(0.15, 0.39, hasExtinguisher ? -0.12 : 0);
+            legR.rotation.x = hasExtinguisher ? 0.14 : 0;
+            legR.castShadow = true;
+            g.add(legL, legR);
+
+            // Grupo superior del cuerpo (permite inclinación ergonómica hacia adelante)
+            const upperBody = new THREE.Group();
+            upperBody.position.set(0, 0.78, 0);
+            if (hasExtinguisher) {
+                upperBody.rotation.x = 0.24;
+            }
+            g.add(upperBody);
+
+            // Torso con chaleco reflectante
+            const torso = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.22, 0.2, 0.72, 12),
+                shirtMat
+            );
+            torso.position.y = 0.36;
+            torso.castShadow = true;
+            upperBody.add(torso);
+
+            // Franja reflectante
+            const stripe = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.225, 0.215, 0.14, 12),
+                new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.35 })
+            );
+            stripe.position.y = 0.38;
+            upperBody.add(stripe);
+
+            // Cabeza y casco
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), skinMat);
+            head.position.y = 0.85;
+            upperBody.add(head);
+
+            const helmet = new THREE.Mesh(
+                new THREE.SphereGeometry(0.185, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
+                new THREE.MeshStandardMaterial({ color: helmetColor, roughness: 0.3, metalness: 0.15 })
+            );
+            helmet.position.y = 0.89;
+            helmet.castShadow = true;
+            upperBody.add(helmet);
+
+            if (hasExtinguisher) {
+                // Brazo izquierdo: sostiene la válvula/manija superior del cilindro
+                const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.58, 10), shirtMat);
+                leftArm.position.set(-0.27, 0.36, 0.12);
+                leftArm.rotation.x = -0.35;
+                leftArm.rotation.z = -0.15;
+                upperBody.add(leftArm);
+
+                // Cilindro extintor rojo en vertical junto al cuerpo/pierna izquierda
+                const extGroup = new THREE.Group();
+                extGroup.position.set(-0.30, -0.05, 0.26);
+                extGroup.rotation.x = -0.18;
+
+                const cylinder = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.115, 0.115, 0.62, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3, metalness: 0.25 })
+                );
+                cylinder.castShadow = true;
+                extGroup.add(cylinder);
+
+                const labelBand = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.117, 0.117, 0.28, 16, 1, true, -0.8, 1.6),
+                    new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+                );
+                labelBand.position.y = -0.04;
+                extGroup.add(labelBand);
+
+                const valve = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.04, 0.05, 0.1, 10),
+                    new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 })
+                );
+                valve.position.y = 0.35;
+                extGroup.add(valve);
+                upperBody.add(extGroup);
+
+                // Pivote de barrido (brazo derecho extendido + manguera + tobera apuntando a la base)
+                const sweepPivot = new THREE.Group();
+                sweepPivot.position.set(0.24, 0.56, 0.05);
+                upperBody.add(sweepPivot);
+
+                const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.68, 10), shirtMat);
+                rightArm.position.set(0.02, -0.14, 0.30);
+                rightArm.rotation.x = Math.PI * 0.36;
+                rightArm.castShadow = true;
+                sweepPivot.add(rightArm);
+
+                const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), skinMat);
+                rightHand.position.set(0.02, -0.28, 0.60);
+                sweepPivot.add(rightHand);
+
+                const horn = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.065, 0.025, 0.34, 14),
+                    new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 })
+                );
+                horn.position.set(0.02, -0.35, 0.76);
+                horn.rotation.x = Math.PI * 0.38;
+                sweepPivot.add(horn);
+
+                const nozzleTip = new THREE.Object3D();
+                nozzleTip.position.set(0.02, -0.42, 0.94);
+                sweepPivot.add(nozzleTip);
+
+                const hoseCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(-0.30, 0.30, 0.26),
+                    new THREE.Vector3(-0.18, 0.14, 0.48),
+                    new THREE.Vector3(0.08, 0.18, 0.56),
+                    new THREE.Vector3(0.26, 0.26, 0.65)
+                ]);
+                const hoseMesh = new THREE.Mesh(
+                    new THREE.TubeGeometry(hoseCurve, 18, 0.02, 8, false),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 })
+                );
+                upperBody.add(hoseMesh);
+
+                g.userData.sweepPivot = sweepPivot;
+                g.userData.nozzleTip = nozzleTip;
+            } else {
+                const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.62, 10), shirtMat);
+                armL.position.set(-0.28, 0.36, 0);
+                armL.rotation.z = 0.12;
+                const armR = armL.clone();
+                armR.position.x = 0.28;
+                armR.rotation.z = -0.12;
+                upperBody.add(armL, armR);
+            }
+
+            return g;
+        }
+
+        // -------------------------------------------------------------------------
+        // ZONA 1: CILINDROS DE COMBUSTIBLE & DERRAME (CENTRADA EN ESCENARIO)
+        // -------------------------------------------------------------------------
+        const spillZone = new THREE.Group();
+        spillZone.position.set(0, 0.3, 0);
+        scene.add(spillZone);
+
+        const drumTex = createDrumEmblemTexture();
+        function createFuelDrumMesh() {
+            const drumGroup = new THREE.Group();
+            const bodyMat = new THREE.MeshStandardMaterial({
+                map: drumTex,
+                roughness: 0.38,
+                metalness: 0.68
+            });
+            const rimMat = new THREE.MeshStandardMaterial({
+                color: 0x18181b,
+                roughness: 0.32,
+                metalness: 0.85
+            });
+
+            // Cuerpo cilíndrico de 55 galones (altura 1.75m, radio 0.62m)
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.75, 28), bodyMat);
+            body.position.y = 0.875;
+            body.rotation.y = Math.PI * 0.5;
+            body.castShadow = true;
+            body.receiveShadow = true;
+            drumGroup.add(body);
+
+            // Aros de refuerzo metálicos (superior, medios e inferior)
+            [0.03, 0.58, 1.16, 1.72].forEach(ry => {
+                const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.635, 0.028, 10, 28), rimMat);
+                hoop.rotation.x = Math.PI / 2;
+                hoop.position.y = ry;
+                hoop.castShadow = true;
+                drumGroup.add(hoop);
+            });
+
+            // Tapa superior y tapones de llenado/ventilación
+            const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.61, 0.61, 0.02, 24), rimMat);
+            topCap.position.y = 1.75;
+            drumGroup.add(topCap);
+
+            const mainBung = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.07, 14), rimMat);
+            mainBung.position.set(0.32, 1.78, 0.15);
+            drumGroup.add(mainBung);
+
+            const ventBung = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.06, 12), rimMat);
+            ventBung.position.set(-0.34, 1.78, -0.12);
+            drumGroup.add(ventBung);
+
+            return drumGroup;
+        }
+
+        // Cilindro vertical principal en primer plano
+        const uprightDrum = createFuelDrumMesh();
+        uprightDrum.position.set(0.75, 0, 0.35);
+        uprightDrum.rotation.y = -0.35;
+        spillZone.add(uprightDrum);
+
+        // Cilindro volcado derramando combustible por la boquilla
+        const fallenDrum = createFuelDrumMesh();
+        fallenDrum.position.set(-0.65, 0.64, -0.35);
+        fallenDrum.rotation.z = Math.PI / 2;
+        fallenDrum.rotation.y = 0.28;
+        spillZone.add(fallenDrum);
+
+        // Chorro continuo de combustible saliendo del tapón hacia el suelo
+        const oilMat = new THREE.MeshPhysicalMaterial({
+            color: 0x111827,
+            roughness: 0.12,
+            metalness: 0.35,
+            clearcoat: 0.9,
+            clearcoatRoughness: 0.1
+        });
+        const streamCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-1.45, 0.34, 0.05),
+            new THREE.Vector3(-1.58, 0.18, 0.18),
+            new THREE.Vector3(-1.62, 0.03, 0.28)
+        ]);
+        const oilStream = new THREE.Mesh(new THREE.TubeGeometry(streamCurve, 14, 0.035, 8, false), oilMat);
+        spillZone.add(oilStream);
+
+        // Mancha orgánica brillante de hidrocarburo en el piso
+        const puddleShape = new THREE.Shape();
+        puddleShape.moveTo(0, 1.4);
+        puddleShape.bezierCurveTo(1.5, 1.6, 2.3, 0.6, 1.9, -0.5);
+        puddleShape.bezierCurveTo(1.6, -1.5, 0.4, -1.8, -0.7, -1.4);
+        puddleShape.bezierCurveTo(-1.8, -1.1, -2.2, 0.1, -1.5, 0.9);
+        puddleShape.bezierCurveTo(-1.0, 1.4, -0.4, 1.3, 0, 1.4);
+
+        const puddleGeo = new THREE.ShapeGeometry(puddleShape, 24);
+        puddleGeo.rotateX(-Math.PI / 2);
+        const spillPuddle = new THREE.Mesh(puddleGeo, oilMat);
+        spillPuddle.position.set(-0.35, 0.015, 0.85);
+        spillPuddle.receiveShadow = true;
+        spillZone.add(spillPuddle);
+
+        // Barrera absorbente oleofílica (salchicha amarilla) desplegada al activar plan
+        const absorbentBoom = new THREE.Mesh(
+            new THREE.TorusGeometry(2.15, 0.13, 12, 36),
+            new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.65 })
+        );
+        absorbentBoom.rotation.x = Math.PI / 2;
+        absorbentBoom.position.set(-0.35, 0.12, 0.85);
+        absorbentBoom.visible = false;
+        absorbentBoom.castShadow = true;
+        spillZone.add(absorbentBoom);
+
+        // Brigadista ambiental con traje Hazmat
+        const hazmatWorker = createWorker(0xeab308, 0xffffff, false);
+        hazmatWorker.position.set(2.35, 0, 1.65);
+        hazmatWorker.lookAt(0, 0.3, 0.5);
+        spillZone.add(hazmatWorker);
+
+        // -------------------------------------------------------------------------
+        // ZONA 2: EXCAVADORA HIDRÁULICA EN LLAMAS (CENTRADA EN ESCENARIO)
+        // -------------------------------------------------------------------------
+        const fireZone = new THREE.Group();
+        fireZone.position.set(0, 0.3, 0);
+        scene.add(fireZone);
+
+        // Textura lateral con logotipo industrial para el brazo de la excavadora
+        function createBoomLogoTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(0, 0, 512, 128);
+            const grad = ctx.createLinearGradient(0, 0, 512, 0);
+            grad.addColorStop(0, 'rgba(15, 23, 42, 0.25)');
+            grad.addColorStop(0.7, 'rgba(15, 23, 42, 0.72)');
+            grad.addColorStop(1, 'rgba(15, 23, 42, 0.92)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 128);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '900 44px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('VOLVO · EC210', 240, 66);
+            return new THREE.CanvasTexture(c);
+        }
+
+        // Construcción detallada de Excavadora Hidráulica sobre Orugas
+        function createExcavatorMesh() {
+            const ex = new THREE.Group();
+            const trackMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85, metalness: 0.4 });
+            const chassisMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.6, metalness: 0.6 });
+            const yellowBodyMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.45, metalness: 0.3 });
+            const charredMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.85, metalness: 0.3 });
+            const boomTex = createBoomLogoTexture();
+            const boomMat = new THREE.MeshStandardMaterial({ map: boomTex, roughness: 0.5, metalness: 0.35 });
+
+            // 1. Tren de rodaje (2 Orugas metálicas + bastidor H)
+            [-1.05, 1.05].forEach(zSide => {
+                const trackGroup = new THREE.Group();
+                trackGroup.position.set(0, 0.42, zSide);
+
+                const belt = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.76, 0.56), trackMat);
+                belt.castShadow = true;
+                belt.receiveShadow = true;
+                trackGroup.add(belt);
+
+                [-1.68, 1.68].forEach(xWheel => {
+                    const wheel = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.38, 0.38, 0.58, 18),
+                        chassisMat
+                    );
+                    wheel.rotation.x = Math.PI / 2;
+                    wheel.position.x = xWheel;
+                    wheel.castShadow = true;
+                    trackGroup.add(wheel);
+                });
+
+                for (let rx = -1.1; rx <= 1.1; rx += 0.55) {
+                    const roller = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.14, 0.14, 0.6, 12),
+                        chassisMat
+                    );
+                    roller.rotation.x = Math.PI / 2;
+                    roller.position.set(rx, -0.22, 0);
+                    trackGroup.add(roller);
+                }
+                ex.add(trackGroup);
+            });
+
+            // Bastidor central y tornamesa
+            const centerFrame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.45, 1.6), chassisMat);
+            centerFrame.position.set(0, 0.55, 0);
+            ex.add(centerFrame);
+
+            const slewRing = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.25, 20), chassisMat);
+            slewRing.position.set(0, 0.88, 0);
+            ex.add(slewRing);
+
+            // 2. Superestructura giratoria (Cabina + Compartimento Motor)
+            const upperHouse = new THREE.Group();
+            upperHouse.position.set(0, 1.0, 0);
+            ex.add(upperHouse);
+
+            const deck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.26, 2.35), chassisMat);
+            deck.position.set(-0.2, 0.13, 0);
+            deck.castShadow = true;
+            upperHouse.add(deck);
+
+            const engineHood = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.25, 2.15), charredMat);
+            engineHood.position.set(-0.85, 0.85, 0);
+            engineHood.castShadow = true;
+            upperHouse.add(engineHood);
+
+            const counterweight = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.15, 2.25), yellowBodyMat);
+            counterweight.position.set(-1.95, 0.8, 0);
+            counterweight.castShadow = true;
+            upperHouse.add(counterweight);
+
+            const exhaustPipe = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.09, 0.09, 0.65, 12),
+                new THREE.MeshStandardMaterial({ color: 0x09090b, metalness: 0.8, roughness: 0.3 })
+            );
+            exhaustPipe.position.set(-0.7, 1.72, -0.45);
+            upperHouse.add(exhaustPipe);
+
+            const cabFrame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.55, 0.98), charredMat);
+            cabFrame.position.set(0.65, 1.0, 0.62);
+            cabFrame.castShadow = true;
+            upperHouse.add(cabFrame);
+
+            const cabGlass = new THREE.Mesh(
+                new THREE.BoxGeometry(1.38, 1.1, 1.01),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0x1e293b,
+                    transparent: true,
+                    opacity: 0.55,
+                    roughness: 0.15,
+                    metalness: 0.2
+                })
+            );
+            cabGlass.position.set(0.65, 1.12, 0.62);
+            upperHouse.add(cabGlass);
+
+            // 3. Brazo articulado (Pluma / Boom + Brazo / Stick + Cucharón)
+            const boomGroup = new THREE.Group();
+            boomGroup.position.set(0.75, 0.95, -0.35);
+            upperHouse.add(boomGroup);
+
+            const mainBoom = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.56, 0.44), boomMat);
+            mainBoom.position.set(1.35, 0.82, 0);
+            mainBoom.rotation.z = 0.48;
+            mainBoom.castShadow = true;
+            boomGroup.add(mainBoom);
+
+            [-0.16, 0.16].forEach(pz => {
+                const cyl = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.075, 0.075, 1.45, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 })
+                );
+                cyl.position.set(0.75, 0.35, pz);
+                cyl.rotation.z = -0.78;
+                boomGroup.add(cyl);
+            });
+
+            const stickArm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.35, 0.36), charredMat);
+            stickArm.position.set(2.85, 0.55, 0);
+            stickArm.rotation.z = -0.36;
+            stickArm.castShadow = true;
+            boomGroup.add(stickArm);
+
+            const bucket = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.48, 0.48, 0.82, 14, 1, false, 0, Math.PI * 1.25),
+                new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.75, roughness: 0.45 })
+            );
+            bucket.rotation.x = Math.PI / 2;
+            bucket.rotation.y = 0.4;
+            bucket.position.set(3.25, -0.62, 0);
+            bucket.castShadow = true;
+            boomGroup.add(bucket);
+
+            return ex;
+        }
+
+        const excavator = createExcavatorMesh();
+        excavator.rotation.y = -0.32;
+        fireZone.add(excavator);
+
+        // Luz puntual dinámica del fuego sobre la cabina y motor
+        const fireLight = new THREE.PointLight(0xff5500, 3.6, 16);
+        fireLight.position.set(-0.2, 2.5, 0.2);
+        fireZone.add(fireLight);
+
+        // Sistema de Partículas de Fuego y Humo denso saliendo de la cabina y motor
+        const fireParticles = [];
+        const fireGeo = new THREE.DodecahedronGeometry(0.34, 1);
+        for (let i = 0; i < 56; i++) {
+            const isSmoke = i >= 28;
+            const mat = new THREE.MeshBasicMaterial({
+                color: isSmoke ? (i % 2 === 0 ? 0x1e293b : 0x334155) : (i % 2 === 0 ? 0xf97316 : 0xfacc15),
+                transparent: true,
+                opacity: isSmoke ? 0.62 : 0.9
+            });
+            const p = new THREE.Mesh(fireGeo, mat);
+            const sourceX = (i % 2 === 0) ? -0.75 : 0.55;
+            const sourceZ = (i % 2 === 0) ? 0.0 : 0.55;
+            p.userData = {
+                isSmoke,
+                sourceX,
+                sourceZ,
+                speed: 1.35 + Math.random() * 1.6,
+                offset: Math.random() * Math.PI * 2,
+                radius: 0.28 + Math.random() * 0.65,
+                life: Math.random()
+            };
+            fireZone.add(p);
+            fireParticles.push(p);
+        }
+
+        // Brigadistas contra incendios con postura técnica correcta apuntando a la base del fuego
+        const fireFighter1 = createWorker(0xdc2626, 0xffffff, true);
+        fireFighter1.position.set(-2.9, 0, 2.8);
+        fireFighter1.lookAt(-0.5, 0.3, 0.3);
+        fireZone.add(fireFighter1);
+
+        const fireFighter2 = createWorker(0xdc2626, 0xffffff, true);
+        fireFighter2.position.set(2.4, 0, 3.2);
+        fireFighter2.lookAt(0.4, 0.3, 0.4);
+        fireZone.add(fireFighter2);
+
+        // Chorro cónico de polvo químico seco (PQS / CO2) desde la boquilla hacia la base de las llamas
+        const foamParticles = [];
+        const foamGeo = new THREE.SphereGeometry(0.16, 8, 8);
+        const foamMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.82 });
+        for (let i = 0; i < 48; i++) {
+            const fp = new THREE.Mesh(foamGeo, foamMat);
+            fp.visible = false;
+            fp.userData = {
+                progress: Math.random(),
+                shooter: i % 2,
+                spreadX: (Math.random() - 0.5) * 0.45,
+                spreadY: (Math.random() - 0.5) * 0.35
+            };
+            fireZone.add(fp);
+            foamParticles.push(fp);
+        }
+
+        // Conos de delimitación de seguridad alrededor de la excavadora
+        const coneGroup = new THREE.Group();
+        const conePositions = [[-3.8, 3.6], [-1.3, 4.0], [1.3, 4.0], [3.8, 3.6], [4.2, -2.5], [-3.8, -2.5]];
+        conePositions.forEach(([cx, cz]) => {
+            const cone = new THREE.Mesh(
+                new THREE.ConeGeometry(0.22, 0.65, 14),
+                new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 })
+            );
+            cone.position.set(cx, 0.325, cz);
+            cone.castShadow = true;
+            coneGroup.add(cone);
+        });
+        coneGroup.visible = false;
+        fireZone.add(coneGroup);
+
+        // -------------------------------------------------------------------------
+        // ZONA 3: PÓRTICO METÁLICO Y ZONA SEGURA SISMO (CENTRADA EN ESCENARIO)
+        // -------------------------------------------------------------------------
+        const quakeZone = new THREE.Group();
+        scene.add(quakeZone);
+
+        const structZone = new THREE.Group();
+        structZone.position.set(5.2, 0.3, -4.2);
+        quakeZone.add(structZone);
+
+        // Pórtico metálico estructural que vibra en el escenario de Sismo
+        const portalFrame = new THREE.Group();
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.72, roughness: 0.32 });
+        [[-2.2, -1.6], [2.2, -1.6], [-2.2, 1.6], [2.2, 1.6]].forEach(([px, pz]) => {
+            const col = new THREE.Mesh(new THREE.BoxGeometry(0.26, 4.4, 0.26), steelMat);
+            col.position.set(px, 2.2, pz);
+            col.castShadow = true;
+            portalFrame.add(col);
+        });
+        [-1.6, 1.6].forEach(pz => {
+            const beamX = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.28, 0.24), steelMat);
+            beamX.position.set(0, 4.35, pz);
+            beamX.castShadow = true;
+            portalFrame.add(beamX);
+        });
+        [-2.2, 2.2].forEach(px => {
+            const beamZ = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 3.45), steelMat);
+            beamZ.position.set(px, 4.35, 0);
+            beamZ.castShadow = true;
+            portalFrame.add(beamZ);
+        });
+        structZone.add(portalFrame);
+
+        // Señalización circular en piso de Zona Segura en Caso de Sismo
+        const safeZoneFloor = new THREE.Mesh(
+            new THREE.PlaneGeometry(5.6, 5.6),
+            new THREE.MeshBasicMaterial({ map: safeZoneTex, transparent: true })
+        );
+        safeZoneFloor.rotation.x = -Math.PI / 2;
+        safeZoneFloor.position.set(-4.8, 0.315, 4.4);
+        quakeZone.add(safeZoneFloor);
+
+        // Flechas luminosas de evacuación en piso
+        const evacArrows = [];
+        for (let i = 0; i < 4; i++) {
+            const arrow = new THREE.Mesh(
+                new THREE.ConeGeometry(0.32, 0.65, 3),
+                new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.85 })
+            );
+            arrow.rotation.x = -Math.PI / 2;
+            arrow.rotation.z = Math.PI * 0.75;
+            arrow.position.set(3.2 - i * 2.1, 0.33, -2.5 + i * 1.8);
+            quakeZone.add(arrow);
+            evacArrows.push(arrow);
+        }
+
+        // Trabajadores que evacúan hacia la Zona Segura durante el sismo
+        const evacWorkers = [];
+        const startPositions = [
+            new THREE.Vector3(4.4, 0.3, -3.2),
+            new THREE.Vector3(6.0, 0.3, -4.0),
+            new THREE.Vector3(3.8, 0.3, -1.5),
+            new THREE.Vector3(1.5, 0.3, -3.5)
+        ];
+        const safeTargets = [
+            new THREE.Vector3(-5.5, 0.3, 3.7),
+            new THREE.Vector3(-4.0, 0.3, 3.8),
+            new THREE.Vector3(-5.4, 0.3, 5.2),
+            new THREE.Vector3(-3.9, 0.3, 5.1)
+        ];
+        startPositions.forEach((sp, idx) => {
+            const w = createWorker(idx === 0 ? 0x10b981 : 0xf97316, 0xfacc15, false);
+            w.position.copy(sp);
+            quakeZone.add(w);
+            evacWorkers.push({ mesh: w, start: sp.clone(), target: safeTargets[idx] });
+        });
+
+        // =========================================================================
+        // 6. ETIQUETAS 3D PROYECTADAS (BIM TAGS EXCLUSIVAS POR ESCENARIO)
+        // =========================================================================
+        const bimMarkers = [
+            { scenario: 0, title: 'CILINDROS DE COMBUSTIBLE', sub: 'Derrame + Barrera Oleofílica', pos: new THREE.Vector3(-0.3, 2.5, 0), color: 'amber' },
+            { scenario: 0, title: 'BRIGADISTA HAZMAT', sub: 'Contención y Absorción', pos: new THREE.Vector3(2.35, 2.3, 1.65), color: 'amber' },
+            { scenario: 1, title: 'EXCAVADORA VOLVO EC210', sub: 'Incendio Motor/Cabina · Extintores PQS', pos: new THREE.Vector3(0, 3.6, 0), color: 'red' },
+            { scenario: 1, title: 'ATAQUE CONTRA INCENDIOS', sub: 'Barrido a la Base del Fuego', pos: new THREE.Vector3(-2.9, 2.3, 2.8), color: 'red' },
+            { scenario: 2, title: 'PÓRTICO METÁLICO', sub: 'Estructura en Montaje (Sismo)', pos: new THREE.Vector3(5.2, 5.4, -4.2), color: 'blue' },
+            { scenario: 2, title: 'ZONA SEGURA (SISMO)', sub: 'Punto de Reunión N° 01', pos: new THREE.Vector3(-4.8, 2.2, 4.4), color: 'emerald' }
+        ];
+
+        const labelsLayer = document.getElementById('labels-layer');
+        const labelElements = bimMarkers.map(m => {
+            const el = document.createElement('div');
+            el.className = 'bim-tag';
+            const borderColors = {
+                amber: 'border-amber-400/60 text-amber-300',
+                red: 'border-red-400/60 text-red-300',
+                blue: 'border-sky-400/60 text-sky-300',
+                emerald: 'border-emerald-400/60 text-emerald-300'
+            };
+            el.innerHTML = `
+                <div class="px-2.5 py-1 rounded-lg bg-slate-950/85 backdrop-blur-md border ${borderColors[m.color]} shadow-lg text-center">
+                    <div class="text-[10px] font-bold tracking-wider font-mono-tech">${m.title}</div>
+                    <div class="text-[9px] text-slate-300">${m.sub}</div>
+                </div>
+                <div class="w-0.5 h-3 bg-slate-400/60 mx-auto"></div>
+            `;
+            labelsLayer.appendChild(el);
+            return { el, pos: m.pos };
+        });
+
+        function updateLabels() {
+            if (!state.showLabels) {
+                labelsLayer.style.opacity = '0';
+                return;
+            }
+            labelsLayer.style.opacity = '1';
+            const halfW = window.innerWidth / 2;
+            const halfH = window.innerHeight / 2;
+
+            labelElements.forEach((item, idx) => {
+                const marker = bimMarkers[idx];
+                if (marker.scenario !== state.scenarioIndex) {
+                    item.el.style.opacity = '0';
+                    return;
+                }
+                const v = item.pos.clone().project(camera);
+                if (v.z > 1) {
+                    item.el.style.opacity = '0';
+                } else {
+                    item.el.style.opacity = '1';
+                    const x = (v.x * halfW) + halfW;
+                    const y = -(v.y * halfH) + halfH;
+                    item.el.style.left = `${x}px`;
+                    item.el.style.top = `${y}px`;
+                }
+            });
+        }
+
+        function toggleLabels() {
+            state.showLabels = !state.showLabels;
+            const btn = document.getElementById('btn-labels');
+            btn.classList.toggle('text-amber-400', state.showLabels);
+            btn.classList.toggle('text-slate-500', !state.showLabels);
+        }
+
+        // =========================================================================
+        // 7. CONTROL DE CÁMARA SUAVE (PRESETS ADAPTADOS A CADA ESCENARIO)
+        // =========================================================================
+        const CAM_PRESETS_BY_SCENARIO = [
+            // Escenario 0: Derrame de Combustible
+            {
+                general: { pos: new THREE.Vector3(7.2, 5.2, 7.8), target: new THREE.Vector3(0, 0.8, 0.3) },
+                foco:    { pos: new THREE.Vector3(-3.6, 2.5, 4.2), target: new THREE.Vector3(-0.3, 0.7, 0.4) },
+                brigada: { pos: new THREE.Vector3(5.4, 3.2, 4.6), target: new THREE.Vector3(0.4, 0.9, 0.5) },
+                aerea:   { pos: new THREE.Vector3(0.1, 10.5, 2.5), target: new THREE.Vector3(0, 0.4, 0.3) }
+            },
+            // Escenario 1: Incendio en Excavadora
+            {
+                general: { pos: new THREE.Vector3(8.5, 5.6, 8.8), target: new THREE.Vector3(0, 1.2, 0.4) },
+                foco:    { pos: new THREE.Vector3(4.8, 3.4, 4.8), target: new THREE.Vector3(0, 1.4, 0.2) },
+                brigada: { pos: new THREE.Vector3(-5.8, 3.4, 6.2), target: new THREE.Vector3(-0.5, 1.1, 1.0) },
+                aerea:   { pos: new THREE.Vector3(0.1, 13.5, 3.2), target: new THREE.Vector3(0, 0.6, 0.5) }
+            },
+            // Escenario 2: Sismo y Evacuación
+            {
+                general: { pos: new THREE.Vector3(-9.5, 8.5, 12.5), target: new THREE.Vector3(0, 1.2, 0) },
+                foco:    { pos: new THREE.Vector3(10.5, 5.5, 2.5), target: new THREE.Vector3(5.2, 2.2, -4.2) },
+                brigada: { pos: new THREE.Vector3(-9.8, 4.8, 9.8), target: new THREE.Vector3(-4.8, 1.0, 4.4) },
+                aerea:   { pos: new THREE.Vector3(0.1, 17.5, 3.5), target: new THREE.Vector3(0, 0.5, 0) }
+            }
+        ];
+
+        let camTransition = null;
+
+        function setCameraPreset(presetName) {
+            state.activeCamPreset = presetName;
+            const scenarioPresets = CAM_PRESETS_BY_SCENARIO[state.scenarioIndex] || CAM_PRESETS_BY_SCENARIO[1];
+            const preset = scenarioPresets[presetName] || scenarioPresets.general;
+            if (!preset) return;
+            camTransition = {
+                startPos: camera.position.clone(),
+                endPos: preset.pos.clone(),
+                startTarget: controls.target.clone(),
+                endTarget: preset.target.clone(),
+                t: 0
+            };
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                const isMatch = btn.dataset.cam === presetName;
+                btn.classList.toggle('active', isMatch);
+                btn.classList.toggle('bg-amber-500', isMatch);
+                btn.classList.toggle('text-slate-950', isMatch);
+                btn.classList.toggle('text-slate-300', !isMatch);
+            });
+        }
+
+        function syncScenarioVisibility() {
+            spillZone.visible = state.scenarioIndex === 0;
+            fireZone.visible = state.scenarioIndex === 1;
+            quakeZone.visible = state.scenarioIndex === 2;
+        }
+
+        // =========================================================================
+        // 8. LÓGICA DE INTERFAZ Y CAMBIO DE ESCENARIOS
+        // =========================================================================
+        function renderHUD() {
+            const scen = SCENARIOS[state.scenarioIndex];
+            document.getElementById('scen-badge').textContent = scen.badge;
+            document.getElementById('scen-title').textContent = scen.title;
+
+            document.querySelectorAll('.scen-btn').forEach((btn, idx) => {
+                const active = idx === state.scenarioIndex;
+                btn.classList.toggle('bg-amber-500', active);
+                btn.classList.toggle('text-slate-950', active);
+                btn.classList.toggle('font-bold', active);
+                btn.classList.toggle('text-slate-300', !active);
+            });
+
+            const statusBanner = document.getElementById('status-banner');
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            const btnAction = document.getElementById('btn-action');
+            const btnActionText = document.getElementById('btn-action-text');
+
+            if (!state.planActive) {
+                statusBanner.className = 'mt-3 flex items-center justify-between px-3 py-2 rounded-xl bg-red-950/75 border border-red-500/40';
+                statusDot.className = 'relative w-2.5 h-2.5 rounded-full bg-red-500 text-red-500 pulse-dot';
+                statusText.className = 'text-xs font-bold tracking-wide text-red-200 uppercase';
+                statusText.textContent = 'Emergencia Activa · Sin Mitigación';
+
+                btnAction.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 shadow-lg shadow-emerald-950/50 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer';
+                btnActionText.textContent = 'Activar Plan de Contingencias';
+            } else {
+                const isDone = state.mitigation >= 0.99;
+                statusBanner.className = 'mt-3 flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-950/75 border border-emerald-500/40';
+                statusDot.className = 'relative w-2.5 h-2.5 rounded-full bg-emerald-400 text-emerald-400';
+                statusText.className = 'text-xs font-bold tracking-wide text-emerald-200 uppercase';
+                statusText.textContent = isDone ? 'Emergencia Controlada · Zona Segura' : 'Brigada Ejecutando Protocolo...';
+
+                btnAction.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer';
+                btnActionText.textContent = 'Reiniciar Simulacro';
+            }
+
+            const completedCount = state.planActive ? Math.min(4, Math.floor(state.mitigation * 4.2)) : 0;
+            document.getElementById('steps-counter').textContent = `${completedCount} / ${scen.steps.length}`;
+            document.getElementById('mitigation-pct').textContent = `${Math.round(state.mitigation * 100)}%`;
+            document.getElementById('mitigation-bar').style.width = `${Math.round(state.mitigation * 100)}%`;
+
+            const stepsContainer = document.getElementById('protocol-steps');
+            stepsContainer.innerHTML = scen.steps.map((step, i) => {
+                const done = i < completedCount;
+                return `
+                    <div class="flex items-start gap-2.5 p-2.5 rounded-xl border transition-all ${done ? 'bg-emerald-950/40 border-emerald-500/35 text-emerald-100' : 'bg-slate-900/70 border-slate-800 text-slate-300'}">
+                        <div class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5 ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                            ${done ? '✓' : (i + 1)}
+                        </div>
+                        <p class="text-xs leading-relaxed">${step}</p>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('epp-tags').innerHTML = scen.epp.map(tag => `
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80">
+                    ${tag}
+                </span>
+            `).join('');
+        }
+
+        function selectScenario(idx) {
+            state.scenarioIndex = idx;
+            state.planActive = false;
+            state.mitigation = 0;
+            state.elapsedTime = 0;
+            syncScenarioVisibility();
+            setCameraPreset('general');
+            renderHUD();
+            if (state.soundEnabled) {
+                playTone(520, 'triangle', 0.14, 0.05);
+                updateAlarmLoop();
+            }
+        }
+
+        function toggleResponse() {
+            state.planActive = !state.planActive;
+            if (!state.planActive) {
+                state.mitigation = 0;
+                state.elapsedTime = 0;
+            }
+            if (state.soundEnabled) {
+                playTone(state.planActive ? 880 : 440, 'sine', 0.2, 0.07);
+                updateAlarmLoop();
+            }
+            renderHUD();
+        }
+
+        // =========================================================================
+        // 9. BUCLE PRINCIPAL DE ANIMACIÓN 3D
+        // =========================================================================
+        const clock = new THREE.Clock();
+        let lastHudUpdate = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.getElapsedTime();
+
+            if (!state.planActive || state.mitigation < 1) {
+                state.elapsedTime += dt;
+            }
+            if (state.planActive && state.mitigation < 1) {
+                state.mitigation = Math.min(1, state.mitigation + dt * 0.22);
+            }
+
+            if (elapsed - lastHudUpdate > 0.2) {
+                lastHudUpdate = elapsed;
+                const secs = Math.floor(state.elapsedTime);
+                const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+                const ss = String(secs % 60).padStart(2, '0');
+                document.getElementById('scen-timer').textContent = `T+ ${mm}:${ss}s`;
+                if (state.planActive) renderHUD();
+            }
+
+            if (camTransition) {
+                camTransition.t = Math.min(1, camTransition.t + dt * 2.2);
+                const ease = 1 - Math.pow(1 - camTransition.t, 3);
+                camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+                controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+                if (camTransition.t >= 1) camTransition = null;
+            }
+
+            // ---------------------------------------------------------------------
+            // ANIMACIÓN ESCENARIO 0: DERRAME DE COMBUSTIBLE
+            // ---------------------------------------------------------------------
+            const isSpillActive = state.scenarioIndex === 0;
+            if (isSpillActive) {
+                const spillFactor = state.planActive ? Math.max(0.22, 1 - state.mitigation * 0.78) : (0.92 + Math.sin(elapsed * 2) * 0.06);
+                spillPuddle.scale.set(spillFactor, 1, spillFactor);
+                oilStream.visible = !state.planActive || state.mitigation < 0.35;
+                absorbentBoom.visible = state.planActive;
+                if (state.planActive) {
+                    absorbentBoom.scale.setScalar(0.88 + Math.min(0.18, state.mitigation * 0.18));
+                    const uprightProgress = Math.max(0, (state.mitigation - 0.45) / 0.55);
+                    fallenDrum.rotation.z = (Math.PI / 2) * (1 - uprightProgress);
+                    fallenDrum.position.y = 0.64 * (1 - uprightProgress);
+                } else {
+                    fallenDrum.rotation.z = Math.PI / 2;
+                    fallenDrum.position.y = 0.64;
+                }
+            } else {
+                spillPuddle.scale.set(0.55, 1, 0.55);
+                oilStream.visible = true;
+                absorbentBoom.visible = false;
+                fallenDrum.rotation.z = Math.PI / 2;
+                fallenDrum.position.y = 0.64;
+            }
+
+            // ---------------------------------------------------------------------
+            // ANIMACIÓN ESCENARIO 1: INCENDIO EN EXCAVADORA HIDRÁULICA
+            // ---------------------------------------------------------------------
+            const isFireActive = state.scenarioIndex === 1;
+            const fireIntensity = isFireActive ? (state.planActive ? Math.max(0, 1 - state.mitigation * 1.15) : 1) : 0;
+
+            fireLight.intensity = fireIntensity * (3.0 + Math.sin(elapsed * 18) * 0.9);
+            coneGroup.visible = isFireActive && state.planActive;
+
+            fireParticles.forEach(p => {
+                if (fireIntensity <= 0.02) {
+                    p.visible = false;
+                    return;
+                }
+                p.visible = true;
+                p.userData.life = (p.userData.life + dt * p.userData.speed * (p.userData.isSmoke ? 0.6 : 1.05)) % 1;
+                const l = p.userData.life;
+                const maxH = p.userData.isSmoke ? 4.8 : 2.5 * fireIntensity;
+                p.position.y = 1.35 + l * maxH;
+                const spread = p.userData.radius * (p.userData.isSmoke ? (0.65 + l * 1.65) : (1 - l * 0.55));
+                p.position.x = p.userData.sourceX + Math.cos(elapsed * 3 + p.userData.offset) * spread;
+                p.position.z = p.userData.sourceZ + Math.sin(elapsed * 3 + p.userData.offset) * spread;
+
+                const s = (p.userData.isSmoke ? (0.6 + l * 1.6) : (1.15 - l * 0.75)) * Math.max(0.28, fireIntensity);
+                p.scale.setScalar(s);
+            });
+
+            // Barrido horizontal de la boquilla del extintor apuntando a la base del fuego
+            const sweepAngle1 = (isFireActive && state.planActive) ? Math.sin(elapsed * 4.5) * 0.34 : 0;
+            const sweepAngle2 = (isFireActive && state.planActive) ? Math.cos(elapsed * 4.2) * 0.34 : 0;
+            if (fireFighter1.userData.sweepPivot) {
+                fireFighter1.userData.sweepPivot.rotation.y = sweepAngle1;
+            }
+            if (fireFighter2.userData.sweepPivot) {
+                fireFighter2.userData.sweepPivot.rotation.y = sweepAngle2;
+            }
+
+            // Chorros cónicos de agente extintor emergiendo desde la boquilla hacia la base de la excavadora
+            const showFoam = isFireActive && state.planActive && state.mitigation < 0.94;
+            const nozzlePos1 = new THREE.Vector3();
+            const nozzlePos2 = new THREE.Vector3();
+            if (showFoam && fireFighter1.userData.nozzleTip && fireFighter2.userData.nozzleTip) {
+                fireZone.updateMatrixWorld();
+                fireFighter1.userData.nozzleTip.getWorldPosition(nozzlePos1);
+                fireZone.worldToLocal(nozzlePos1);
+                fireFighter2.userData.nozzleTip.getWorldPosition(nozzlePos2);
+                fireZone.worldToLocal(nozzlePos2);
+            }
+
+            foamParticles.forEach(fp => {
+                fp.visible = showFoam;
+                if (!showFoam) return;
+                fp.userData.progress = (fp.userData.progress + dt * 2.8) % 1;
+                const t = fp.userData.progress;
+                const isFirst = fp.userData.shooter === 0;
+                const origin = isFirst ? nozzlePos1 : nozzlePos2;
+                const sweepShift = isFirst ? Math.sin(elapsed * 4.5) * 0.85 : Math.cos(elapsed * 4.2) * 0.85;
+                const baseTargetX = (isFirst ? -0.65 : 0.45) + sweepShift + fp.userData.spreadX * t;
+                const baseTargetY = 1.05 + fp.userData.spreadY * t;
+                const baseTargetZ = (isFirst ? 0.35 : 0.65);
+                const dest = new THREE.Vector3(baseTargetX, baseTargetY, baseTargetZ);
+
+                fp.position.lerpVectors(origin, dest, t);
+                fp.scale.setScalar(0.35 + t * 2.1);
+            });
+
+            // ---------------------------------------------------------------------
+            // ANIMACIÓN ESCENARIO 2: SISMO Y EVACUACIÓN A ZONA SEGURA
+            // ---------------------------------------------------------------------
+            const isQuakeActive = state.scenarioIndex === 2;
+            const quakeStrength = isQuakeActive ? (state.planActive ? Math.max(0, 1 - state.mitigation * 1.4) : 1) : 0;
+
+            portalFrame.rotation.z = Math.sin(elapsed * 26) * 0.032 * quakeStrength;
+            portalFrame.position.x = Math.cos(elapsed * 32) * 0.07 * quakeStrength;
+
+            evacArrows.forEach((arrow, idx) => {
+                arrow.visible = isQuakeActive;
+                if (isQuakeActive) {
+                    arrow.material.opacity = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 4 - idx * 0.8));
+                }
+            });
+
+            const evacProgress = isQuakeActive && state.planActive ? Math.min(1, state.mitigation * 1.35) : 0;
+            evacWorkers.forEach(item => {
+                item.mesh.position.lerpVectors(item.start, item.target, evacProgress);
+                if (evacProgress > 0 && evacProgress < 0.99) {
+                    item.mesh.lookAt(item.target.x, 0.3, item.target.z);
+                    item.mesh.position.y = 0.3 + Math.abs(Math.sin(elapsed * 12)) * 0.08;
+                } else {
+                    item.mesh.position.y = 0.3;
+                    item.mesh.lookAt(-4.8, 0.3, 4.4);
+                }
+            });
+
+            controls.update();
+            updateLabels();
+            renderer.render(scene, camera);
+        }
+
+        // Adaptación responsiva al redimensionar pantalla
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Inicializar vista y HUD
+        syncScenarioVisibility();
+        setCameraPreset('general');
+        renderHUD();
+        animate();
+    </script>
+</body>
+</html>
